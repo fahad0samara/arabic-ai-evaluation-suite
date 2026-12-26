@@ -293,18 +293,18 @@ export function ReportsModule({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
           {t.reports.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+        <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
           {t.reports.subtitle}
         </p>
       </div>
 
       {/* Builder + Preview */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div className="xl:col-span-4 glass-panel rounded-xl p-5 flex flex-col gap-4">
           <div className="pb-3 border-b border-slate-800/80">
             <h2 className="text-base font-semibold text-white">{t.reports.builderTitle}</h2>
@@ -426,10 +426,10 @@ export function ReportsModule({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto mt-2">
+          <div className="overflow-auto max-h-[420px] mt-2">
             <table className="w-full border-collapse text-start">
-              <thead>
-                <tr className="border-b border-slate-800/70 text-[11px] font-medium text-slate-500">
+              <thead className="sticky top-0 z-10 bg-[#0d1421]/95 backdrop-blur-sm">
+                <tr className="border-b border-white/[0.08] text-[11px] font-medium text-slate-300">
                   <th className="py-2.5 pe-3 text-start">Run</th>
                   <th className="py-2.5 px-3 text-start">{t.common.dialect}</th>
                   <th className="py-2.5 px-3 text-end">A / B</th>
@@ -438,11 +438,11 @@ export function ReportsModule({
                   <th className="py-2.5 ps-3 text-end">{t.common.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/50 text-xs">
+              <tbody className="divide-y divide-white/[0.05] text-xs">
                 {runs.map((run) => {
                   const dial = DIALECTS[run.targetDialect];
                   return (
-                    <tr key={run.id} className="hover:bg-slate-800/30 transition-colors">
+                    <tr key={run.id} className="even:bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
                       <td className="py-3 pe-3">
                         <div className="font-medium text-slate-100">{run.title}</div>
                         <div className="text-[11px] text-slate-500">

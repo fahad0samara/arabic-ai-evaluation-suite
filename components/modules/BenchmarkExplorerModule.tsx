@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, BarChart3, Info } from 'lucide-react';
 import type { BenchmarkTaskId, Language, ModelBenchmark } from '@/types/eval';
 import type { Translations } from '@/lib/i18n';
 import { BENCHMARK_TASKS, MODEL_BENCHMARKS } from '@/lib/synthetic-data';
+import { getScoreTheme } from '@/lib/score-semantics';
 
 interface BenchmarkExplorerModuleProps {
   lang: Language;
@@ -14,19 +15,10 @@ interface BenchmarkExplorerModuleProps {
 type SortKey = 'avgScore' | 'latencyMs' | 'name' | BenchmarkTaskId;
 
 function scoreCellStyle(score: number): React.CSSProperties {
-  // Smooth indigo/violet -> cyan -> emerald spectrum tuned for dark contrast
-  const t = Math.max(0, Math.min(1, (score - 60) / 34));
-  if (t < 0.45) {
-    const alpha = 0.14 + (t / 0.45) * 0.22;
-    return {
-      backgroundColor: `rgba(139, 92, 246, ${alpha.toFixed(2)})`,
-      borderColor: `rgba(139, 92, 246, ${(alpha + 0.1).toFixed(2)})`,
-    };
-  }
-  const alpha = 0.18 + ((t - 0.45) / 0.55) * 0.34;
+  const theme = getScoreTheme(score);
   return {
-    backgroundColor: `rgba(34, 211, 238, ${alpha.toFixed(2)})`,
-    borderColor: `rgba(34, 211, 238, ${(alpha + 0.12).toFixed(2)})`,
+    backgroundColor: theme.hexSoft,
+    borderColor: `${theme.hex}55`,
   };
 }
 
@@ -105,18 +97,18 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
           {t.benchmarks.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+        <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
           {t.benchmarks.subtitle}
         </p>
       </div>
 
       {/* Filters */}
-      <div className="glass-panel rounded-xl p-4 flex flex-wrap items-center gap-5">
+      <div className="glass-panel rounded-[12px] p-4 flex flex-wrap items-center gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400">{t.benchmarks.filterTier}:</span>
           <div className="inline-flex rounded-lg bg-slate-900/90 p-1 border border-slate-800">
@@ -169,26 +161,20 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
       </div>
 
       {/* Heatmap + Detail Panel */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <div className="xl:col-span-8 glass-panel rounded-xl p-5 flex flex-col">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800/80">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div className="xl:col-span-8 glass-panel rounded-[12px] p-4 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="section-label">
                 {t.benchmarks.heatmapTitle}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-400">{t.benchmarks.heatmapDesc}</p>
+              <p className="mt-0.5 text-[12px] text-slate-400">{t.benchmarks.heatmapDesc}</p>
             </div>
-            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 shrink-0">
-              <span>{t.benchmarks.colorScaleLow}</span>
-              <span
-                className="w-20 h-2.5 rounded-sm"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(139,92,246,0.25), rgba(139,92,246,0.5), rgba(34,211,238,0.55))',
-                }}
-                aria-hidden="true"
-              />
-              <span>{t.benchmarks.colorScaleHigh}</span>
+            <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-300 shrink-0 tabular-nums">
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-[2px] bg-emerald-400" aria-hidden="true" />≥85</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-[2px] bg-cyan-400" aria-hidden="true" />70–84</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-[2px] bg-amber-400" aria-hidden="true" />55–69</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-[2px] bg-rose-400" aria-hidden="true" />&lt;55</span>
             </div>
           </div>
 
@@ -228,7 +214,7 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
                                 setSelectedCell({ modelId: model.id, taskId: tk.id })
                               }
                               style={scoreCellStyle(val)}
-                              className={`w-full py-2.5 px-2 rounded-lg border font-mono tabular-nums text-xs font-semibold text-white transition-transform hover:scale-[1.03] ${
+                              className={`w-full py-2.5 px-2 rounded-lg border tabular-nums text-xs font-semibold transition-transform hover:scale-[1.03] ${getScoreTheme(val).textClass} ${
                                 isSelected ? 'ring-2 ring-white' : ''
                               }`}
                             >
@@ -323,10 +309,10 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
         <h2 className="text-base font-semibold text-white pb-3 border-b border-slate-800/80">
           {t.benchmarks.leaderboardTitle}
         </h2>
-        <div className="overflow-x-auto mt-2">
+        <div className="overflow-auto max-h-[420px] mt-2">
           <table className="w-full border-collapse text-start">
-            <thead>
-              <tr className="border-b border-slate-800/70 text-[11px] font-medium text-slate-500">
+            <thead className="sticky top-0 z-10 bg-[#0d1421]/95 backdrop-blur-sm">
+              <tr className="border-b border-white/[0.08] text-[11px] font-medium text-slate-300">
                 <SortableTh label={t.common.model} active={sortKey === 'name'} dir={sortDir} align="start" onClick={() => toggleSort('name')} />
                 <SortableTh label={t.common.avgScore} active={sortKey === 'avgScore'} dir={sortDir} align="end" onClick={() => toggleSort('avgScore')} />
                 {BENCHMARK_TASKS.map((tk) => (
@@ -342,9 +328,9 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
                 <SortableTh label={t.common.latency} active={sortKey === 'latencyMs'} dir={sortDir} align="end" onClick={() => toggleSort('latencyMs')} />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50 text-xs">
+            <tbody className="divide-y divide-white/[0.05] text-xs">
               {filteredModels.map((m) => (
-                <tr key={m.id} className="hover:bg-slate-800/35 transition-colors">
+                <tr key={m.id} className="even:bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
                   <td className="py-3 pe-3 font-medium text-slate-100 whitespace-nowrap">
                     {m.name}
                   </td>

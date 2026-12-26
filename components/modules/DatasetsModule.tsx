@@ -15,6 +15,7 @@ import type { DatasetItem, DialectId, Language } from '@/types/eval';
 import type { Translations } from '@/lib/i18n';
 import { DIALECTS, DIALECT_ORDER, SYNTHETIC_DATASETS } from '@/lib/synthetic-data';
 import { toCsvString, triggerDownload } from '@/lib/heuristics';
+import { getScoreTheme } from '@/lib/score-semantics';
 
 interface DatasetsModuleProps {
   lang: Language;
@@ -78,12 +79,12 @@ export function DatasetsModule({ lang, t, onNotify }: DatasetsModuleProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
           {t.datasets.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+        <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
           {t.datasets.subtitle}
         </p>
       </div>
@@ -181,7 +182,7 @@ export function DatasetsModule({ lang, t, onNotify }: DatasetsModuleProps) {
                   <span aria-hidden="true">·</span>
                   <span className="font-mono">{ds.license}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-cyan-300">{ds.qualityScore}/100</span>
+                  <span className={`font-mono tabular-nums font-medium ${getScoreTheme(ds.qualityScore).textClass}`}>{ds.qualityScore}/100</span>
                 </div>
                 <h3 className="text-base font-semibold text-white">
                   {lang === 'ar' ? ds.nameAr : ds.name}
@@ -229,10 +230,10 @@ export function DatasetsModule({ lang, t, onNotify }: DatasetsModuleProps) {
           ))}
         </div>
       ) : (
-        <div className="glass-panel rounded-xl p-4 overflow-x-auto">
+        <div className="glass-panel rounded-[12px] p-4 overflow-auto max-h-[520px]">
           <table className="w-full border-collapse text-start">
-            <thead>
-              <tr className="border-b border-slate-800/80 text-[11px] font-medium text-slate-500">
+            <thead className="sticky top-0 z-10 bg-[#0d1421]/95 backdrop-blur-sm">
+              <tr className="border-b border-white/[0.08] text-[11px] font-medium text-slate-300">
                 <th className="py-2.5 pe-3 text-start">{t.common.model}</th>
                 <th className="py-2.5 px-3 text-start">{t.common.dialect}</th>
                 <th className="py-2.5 px-3 text-end">{t.common.rows}</th>
@@ -242,9 +243,9 @@ export function DatasetsModule({ lang, t, onNotify }: DatasetsModuleProps) {
                 <th className="py-2.5 ps-3 text-end">{t.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50 text-xs">
+            <tbody className="divide-y divide-white/[0.05] text-xs">
               {filtered.map((ds) => (
-                <tr key={ds.id} className="hover:bg-slate-800/30 transition-colors">
+                <tr key={ds.id} className="even:bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
                   <td className="py-3 pe-3 font-medium text-slate-100 whitespace-nowrap">
                     {lang === 'ar' ? ds.nameAr : ds.name}
                   </td>

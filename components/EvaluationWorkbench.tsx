@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   AlertCircle,
   BarChart3,
@@ -54,6 +54,7 @@ import { DatasetsModule } from '@/components/modules/DatasetsModule';
 import { ReportsModule } from '@/components/modules/ReportsModule';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ToastContainer } from '@/components/ui/ToastContainer';
+import { ModuleSkeleton } from '@/components/ui/Charts';
 
 const STORAGE_KEY_RUNS = 'arabic-ai-eval-suite-runs-v1';
 
@@ -91,6 +92,7 @@ function createDraftFromPreset(presetIndex: number): EvaluatorDraft {
 export function EvaluationWorkbench() {
   const [lang, setLang] = useState<Language>('en');
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [moduleLoading, setModuleLoading] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -231,10 +233,21 @@ export function EvaluationWorkbench() {
     notify(lang === 'ar' ? 'تم تصدير لوحة الصدارة (CSV).' : 'Exported benchmark leaderboard (CSV).', 'success');
   }, [lang, notify]);
 
-  const handleNavigate = useCallback((module: ModuleId) => {
-    setActiveModule(module);
-    setMobileNavOpen(false);
-  }, []);
+  const handleNavigate = useCallback(
+    (module: ModuleId) => {
+      setMobileNavOpen(false);
+      if (module === activeModule) return;
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setActiveModule(module);
+      if (!reduced) {
+        setModuleLoading(true);
+        window.setTimeout(() => setModuleLoading(false), 110);
+      }
+    },
+    [activeModule]
+  );
 
   const handleSelectDialectSample = useCallback(
     (dialectId: DialectId) => {
@@ -369,46 +382,47 @@ export function EvaluationWorkbench() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 h-14 border-b border-slate-800/80 bg-[#070b12]/90 backdrop-blur-md">
-        <div className="h-full px-4 lg:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
+      {/* Compact Single-Row Top Bar */}
+      <header className="sticky top-0 z-30 h-12 border-b border-white/[0.08] bg-[#070b12]/90 backdrop-blur-md">
+        <div className="h-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen((prev) => !prev)}
-              className="lg:hidden p-2 -ms-2 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800/70 transition-colors"
+              className="lg:hidden p-1.5 -ms-1.5 text-slate-300 hover:text-white rounded-md hover:bg-white/[0.06] transition-colors shrink-0"
               aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
             >
-              {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
             <button
               type="button"
               onClick={() => handleNavigate('overview')}
-              className="flex items-center gap-2.5 text-start min-w-0 group"
+              className="flex items-center gap-2 text-start min-w-0 group"
             >
               <span
-                className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center shrink-0 text-[#070b12] font-bold text-xs font-mono"
+                className="w-6 h-6 rounded-[6px] bg-gradient-to-br from-violet-500/90 to-cyan-400/90 flex items-center justify-center shrink-0 text-[#070b12] font-bold text-[10px] font-mono"
                 aria-hidden="true"
               >
                 AR
               </span>
-              <span className="text-sm sm:text-base font-semibold tracking-tight text-white truncate whitespace-nowrap">
+              <span className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.015em] text-white truncate whitespace-nowrap">
                 {t.appName}
               </span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Command Palette trigger */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Command Palette trigger (ghost) */}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden md:inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 text-xs text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.06] text-[12px] text-slate-300 hover:text-white transition-colors whitespace-nowrap"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-3.5 h-3.5 text-slate-400" />
               <span>{t.commandHint}</span>
-              <kbd className="font-mono text-[10px] text-slate-500 border border-slate-700 rounded px-1 py-0.5">
+              <kbd className="font-mono text-[10px] text-slate-400 border border-white/[0.12] rounded px-1">
                 ⌘K
               </kbd>
             </button>
@@ -416,9 +430,9 @@ export function EvaluationWorkbench() {
             <button
               type="button"
               onClick={handleExportJson}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium text-slate-200 hover:text-white bg-transparent hover:bg-white/[0.06] border border-white/[0.1] transition-colors whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5 text-cyan-400" />
+              <Download className="w-3.5 h-3.5 text-cyan-300" />
               <span className="hidden xl:inline">{t.exportJson}</span>
               <span className="xl:hidden">JSON</span>
             </button>
@@ -426,9 +440,9 @@ export function EvaluationWorkbench() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium text-slate-200 hover:text-white bg-transparent hover:bg-white/[0.06] border border-white/[0.1] transition-colors whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5 text-violet-400" />
+              <Download className="w-3.5 h-3.5 text-violet-300" />
               <span className="hidden xl:inline">{t.exportCsv}</span>
               <span className="xl:hidden">CSV</span>
             </button>
@@ -436,7 +450,7 @@ export function EvaluationWorkbench() {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-violet-600/90 hover:bg-violet-500 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium text-white bg-violet-600/85 hover:bg-violet-500 border border-violet-400/25 transition-colors whitespace-nowrap"
             >
               <Globe2 className="w-3.5 h-3.5" />
               <span>{t.languageSwitch}</span>
@@ -445,24 +459,24 @@ export function EvaluationWorkbench() {
         </div>
       </header>
 
-      {/* Synthetic Data Banner */}
+      {/* Compact Synthetic Data Banner */}
       <div className="border-b border-amber-500/20 bg-amber-500/[0.06]">
-        <div className="px-4 lg:px-6 py-2 flex items-center justify-center gap-2 text-xs text-amber-200/95">
-          <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className="font-mono text-[11px] sm:text-xs text-center tracking-wide">
+        <div className="px-3 sm:px-4 lg:px-5 py-1 flex items-center justify-center gap-1.5 text-[11px] text-amber-200/95">
+          <AlertCircle className="w-3 h-3 text-amber-400 shrink-0" />
+          <span className="font-mono text-[10px] sm:text-[11px] text-center tracking-wide truncate">
             {t.syntheticBanner}
           </span>
         </div>
       </div>
 
       {/* Main Workspace */}
-      <div className="flex-1 flex relative">
+      <div className="flex-1 flex relative min-w-0">
         {/* Desktop Sidebar */}
         <aside
           aria-label="Evaluation modules"
-          className="hidden lg:flex w-64 shrink-0 flex-col border-e border-slate-800/80 bg-[#080d17]/75 p-4"
+          className="hidden lg:flex w-56 shrink-0 flex-col border-e border-white/[0.07] bg-[#080d17]/80 p-3"
         >
-          <nav className="space-y-1 flex-1">
+          <nav className="space-y-0.5 flex-1">
             {NAV_ITEMS.map(({ id, icon: Icon }) => {
               const active = activeModule === id;
               return (
@@ -470,18 +484,18 @@ export function EvaluationWorkbench() {
                   key={id}
                   type="button"
                   onClick={() => handleNavigate(id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-start ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors text-start ${
                     active
-                      ? 'bg-gradient-to-r from-violet-500/20 to-cyan-500/10 text-white border border-violet-500/35'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'
+                      ? 'bg-violet-500/16 text-white border border-violet-400/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.05] border border-transparent'
                   }`}
                 >
                   <Icon
-                    className={`w-4 h-4 shrink-0 ${active ? 'text-cyan-300' : 'text-slate-500'}`}
+                    className={`w-4 h-4 shrink-0 ${active ? 'text-cyan-300' : 'text-slate-400'}`}
                   />
                   <span className="truncate">{t.nav[id].label}</span>
                   {id === 'reports' && runs.length > 0 && (
-                    <span className="ms-auto font-mono tabular-nums text-[11px] text-slate-400">
+                    <span className="ms-auto tabular-nums text-[11px] text-slate-300 bg-white/[0.06] px-1.5 py-0.5 rounded">
                       {runs.length}
                     </span>
                   )}
@@ -490,26 +504,8 @@ export function EvaluationWorkbench() {
             })}
           </nav>
 
-          <div className="pt-4 mt-4 border-t border-slate-800/80 space-y-2 text-xs text-slate-500">
-            <div className="flex items-center justify-between">
-              <span>{t.common.demoNote}</span>
-            </div>
-            <div className="flex items-center gap-2 sm:hidden pt-1">
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="flex-1 py-1.5 rounded bg-slate-800 text-slate-200 text-center"
-              >
-                JSON
-              </button>
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="flex-1 py-1.5 rounded bg-slate-800 text-slate-200 text-center"
-              >
-                CSV
-              </button>
-            </div>
+          <div className="pt-3 mt-3 border-t border-white/[0.07] text-[11px] text-slate-400 px-1">
+            {t.common.demoNote}
           </div>
         </aside>
 
@@ -604,8 +600,19 @@ export function EvaluationWorkbench() {
         </AnimatePresence>
 
         {/* Active Module Content */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px]">
+        <main className="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-3.5 max-w-[1440px]">
           <AnimatePresence mode="wait">
+            {moduleLoading ? (
+              <motion.div
+                key="skeleton"
+                initial={{ opacity: 0.6 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.08 }}
+              >
+                <ModuleSkeleton />
+              </motion.div>
+            ) : (
             <motion.div
               key={activeModule}
               initial={{ opacity: 0, y: 6 }}
@@ -684,6 +691,7 @@ export function EvaluationWorkbench() {
                 />
               )}
             </motion.div>
+            )}
           </AnimatePresence>
         </main>
       </div>
@@ -702,5 +710,6 @@ export function EvaluationWorkbench() {
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
+    </MotionConfig>
   );
 }

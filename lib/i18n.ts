@@ -321,15 +321,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     overview: {
       title: 'Evaluation Overview',
       subtitle:
-        'Local synthetic lab snapshot across 7 Arabic-capable demo models, 6 evaluation tasks, and 8 dialect varieties.',
+        'Synthetic lab snapshot across 7 demo models, 6 tasks, and 8 Arabic dialect varieties.',
       kpis: {
-        avgBenchmark: 'Mean Suite Score',
+        avgBenchmark: 'Mean Score',
         avgBenchmarkSub: 'Across 7 demo models · 6 tasks',
-        dialectsCovered: 'Dialects Covered',
+        dialectsCovered: 'Dialects',
         dialectsCoveredSub: 'MSA + 7 regional Arabic varieties',
-        datasetsCatalog: 'Synthetic Datasets',
+        datasetsCatalog: 'Datasets',
         datasetsCatalogSub: 'Downloadable JSON/CSV samples',
-        savedRuns: 'Saved Eval Runs',
+        savedRuns: 'Saved Runs',
         savedRunsSub: 'Stored locally in browser',
       },
       leaderboardTitle: 'Model Leaderboard',
@@ -618,15 +618,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     overview: {
       title: 'نظرة عامة على التقييم',
       subtitle:
-        'لقطة مختبرية اصطناعية تشمل 7 نماذج تجريبية تدعم العربية و6 مهام تقييم و8 تنويعات لهجية.',
+        'لقطة مختبرية اصطناعية تشمل 7 نماذج تجريبية و6 مهام و8 تنويعات لهجية.',
       kpis: {
-        avgBenchmark: 'متوسط نتائج المعايير',
+        avgBenchmark: 'متوسط الدرجة',
         avgBenchmarkSub: 'عبر 7 نماذج تجريبية · 6 مهام',
-        dialectsCovered: 'اللهجات المغطاة',
+        dialectsCovered: 'اللهجات',
         dialectsCoveredSub: 'الفصحى + 7 لهجات إقليمية عربية',
-        datasetsCatalog: 'مجموعات بيانات اصطناعية',
+        datasetsCatalog: 'البيانات',
         datasetsCatalogSub: 'عينات JSON وCSV قابلة للتنزيل',
-        savedRuns: 'جولات التقييم المحفوظة',
+        savedRuns: 'الجولات',
         savedRunsSub: 'محفوظة محلياً في المتصفح',
       },
       leaderboardTitle: 'لوحة صدارة النماذج',

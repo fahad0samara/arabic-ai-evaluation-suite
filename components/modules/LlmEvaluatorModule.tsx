@@ -12,6 +12,7 @@ import type {
 import type { Translations } from '@/lib/i18n';
 import { DIALECTS, DIALECT_ORDER, EVAL_PRESETS } from '@/lib/synthetic-data';
 import { averageRubric, computeWordDiff } from '@/lib/heuristics';
+import { getScoreTheme } from '@/lib/score-semantics';
 
 const RUBRIC_KEYS: RubricKey[] = [
   'fluency',
@@ -128,32 +129,32 @@ export function LlmEvaluatorModule({
   const wordCountB = draft.responseB.trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+          <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
             {t.evaluator.title}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+          <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
             {t.evaluator.subtitle}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onRecomputeAuto}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white bg-transparent hover:bg-white/[0.06] border border-white/[0.12] rounded-lg transition-colors whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4 text-cyan-300" />
+            <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
             <span>{t.evaluator.autoScoreBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-violet-600/90 hover:bg-violet-500 border border-violet-400/25 rounded-lg transition-colors whitespace-nowrap"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-3.5 h-3.5" />
             <span>{t.evaluator.saveRunBtn}</span>
           </button>
         </div>
@@ -200,12 +201,12 @@ export function LlmEvaluatorModule({
           </label>
           <textarea
             id="eval-prompt"
-            dir="rtl"
+            dir="auto"
             rows={2}
             value={draft.prompt}
             onChange={(e) => onUpdateDraft({ ...draft, prompt: e.target.value })}
             placeholder={t.evaluator.promptPlaceholder}
-            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-2.5 text-sm leading-7 text-slate-100 placeholder:text-slate-600 focus:border-violet-400 outline-none resize-y"
+            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-2.5 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 outline-none resize-y"
           />
         </div>
       </div>
@@ -231,11 +232,11 @@ export function LlmEvaluatorModule({
             </span>
           </div>
           <textarea
-            dir="rtl"
+            dir="auto"
             rows={6}
             value={draft.responseA}
             onChange={(e) => onUpdateDraft({ ...draft, responseA: e.target.value })}
-            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-sm leading-8 text-slate-100 focus:border-violet-400 outline-none resize-y"
+            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-slate-100 focus:border-violet-400 outline-none resize-y"
           />
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500">
@@ -273,11 +274,11 @@ export function LlmEvaluatorModule({
             </span>
           </div>
           <textarea
-            dir="rtl"
+            dir="auto"
             rows={6}
             value={draft.responseB}
             onChange={(e) => onUpdateDraft({ ...draft, responseB: e.target.value })}
-            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-sm leading-8 text-slate-100 focus:border-cyan-400 outline-none resize-y"
+            className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-slate-100 focus:border-cyan-400 outline-none resize-y"
           />
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500">
@@ -317,13 +318,13 @@ export function LlmEvaluatorModule({
 
         <div className="flex items-center gap-6 font-mono tabular-nums">
           <div className="text-end">
-            <div className="text-[11px] text-violet-300">{draft.modelA}</div>
-            <div className="text-2xl font-semibold text-white">{avgA.toFixed(1)}</div>
+            <div className="text-[11px] text-slate-300">{draft.modelA}</div>
+            <div className={`text-2xl font-semibold ${getScoreTheme(avgA).textClass}`}>{avgA.toFixed(1)}</div>
           </div>
-          <div className="text-slate-600 text-lg">vs</div>
+          <div className="text-slate-500 text-sm">vs</div>
           <div className="text-end">
-            <div className="text-[11px] text-cyan-300">{draft.modelB}</div>
-            <div className="text-2xl font-semibold text-white">{avgB.toFixed(1)}</div>
+            <div className="text-[11px] text-slate-300">{draft.modelB}</div>
+            <div className={`text-2xl font-semibold ${getScoreTheme(avgB).textClass}`}>{avgB.toFixed(1)}</div>
           </div>
           <div className="hidden sm:block ps-4 border-s border-slate-800 text-end">
             <div className="text-[11px] text-slate-500">{t.evaluator.margin}</div>
@@ -418,8 +419,8 @@ export function LlmEvaluatorModule({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div
-            dir="rtl"
-            className="font-arabic rounded-lg bg-slate-950/60 border border-slate-800/80 p-4 text-sm leading-8 text-slate-300"
+            dir="auto"
+            className="font-arabic rounded-lg bg-slate-950/60 border border-white/[0.08] p-4 text-slate-300"
           >
             {diff.tokensA.map((tok, i) => (
               <span
@@ -435,8 +436,8 @@ export function LlmEvaluatorModule({
             ))}
           </div>
           <div
-            dir="rtl"
-            className="font-arabic rounded-lg bg-slate-950/60 border border-slate-800/80 p-4 text-sm leading-8 text-slate-300"
+            dir="auto"
+            className="font-arabic rounded-lg bg-slate-950/60 border border-white/[0.08] p-4 text-slate-300"
           >
             {diff.tokensB.map((tok, i) => (
               <span

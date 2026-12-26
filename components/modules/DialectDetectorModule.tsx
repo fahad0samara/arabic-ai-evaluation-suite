@@ -58,18 +58,18 @@ export function DialectDetectorModule({
   const detectedDef = result ? DIALECTS[result.detectedDialect] : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
           {t.dialect.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+        <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
           {t.dialect.subtitle}
         </p>
       </div>
 
       {/* Input & Sample Chips */}
-      <div className="glass-panel rounded-xl p-5 space-y-4">
+      <div className="glass-panel rounded-[12px] p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="dialect-input" className="text-sm font-medium text-slate-200">
             {t.dialect.inputLabel}
@@ -81,12 +81,12 @@ export function DialectDetectorModule({
 
         <textarea
           id="dialect-input"
-          dir="rtl"
+          dir="auto"
           rows={4}
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder={t.dialect.inputPlaceholder}
-          className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-4 py-3 text-base leading-8 text-slate-100 placeholder:text-slate-600 focus:border-cyan-400 outline-none resize-y"
+          className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 outline-none resize-y"
         />
 
         <div className="space-y-2">
@@ -155,10 +155,10 @@ export function DialectDetectorModule({
           <p className="mt-1 text-xs text-slate-500 max-w-md">{t.dialect.emptyDesc}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
           {/* Primary result + inline highlights */}
-          <div className="xl:col-span-7 space-y-5">
-            <div className="glass-panel rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="xl:col-span-7 space-y-4">
+            <div className="glass-panel glass-panel-hover rounded-[12px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-xs text-slate-400">{t.dialect.detectedLabel}</div>
                 <div className="mt-1 flex items-center gap-2.5">
@@ -196,8 +196,8 @@ export function DialectDetectorModule({
               </div>
 
               <div
-                dir="rtl"
-                className="font-arabic text-lg leading-[2.3] text-slate-100 rounded-lg bg-slate-950/60 border border-slate-800/80 px-4 py-4 min-h-[110px]"
+                dir="auto"
+                className="font-arabic text-slate-100 rounded-lg bg-slate-950/60 border border-white/[0.08] px-4 py-4 min-h-[110px]"
               >
                 {highlightedSegments.map((seg, i) => {
                   if (!seg.match) return <span key={i}>{seg.text}</span>;
@@ -236,7 +236,7 @@ export function DialectDetectorModule({
                       style={{ backgroundColor: DIALECTS[selectedMatch.dialectId].color }}
                       aria-hidden="true"
                     />
-                    <span dir="rtl" className="font-arabic text-sm font-semibold text-white">
+                    <span dir="auto" className="font-arabic font-semibold text-white">
                       {selectedMatch.token}
                     </span>
                     <span className="text-slate-500">·</span>
@@ -308,25 +308,25 @@ export function DialectDetectorModule({
               <h2 className="text-base font-semibold text-white pb-3 border-b border-slate-800/80">
                 {t.dialect.markerTableTitle}
               </h2>
-              <div className="overflow-x-auto mt-2">
+              <div className="overflow-auto max-h-[340px] mt-2">
                 <table className="w-full text-start border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-800/70 text-[11px] font-medium text-slate-500">
+                  <thead className="sticky top-0 z-10 bg-[#0d1421]/95 backdrop-blur-sm">
+                    <tr className="border-b border-white/[0.08] text-[11px] font-medium text-slate-300">
                       <th className="py-2.5 pe-3 text-start">{t.dialect.markerWord}</th>
                       <th className="py-2.5 px-3 text-start">{t.dialect.matchedDialect}</th>
                       <th className="py-2.5 px-3 text-end">{t.dialect.weight}</th>
                       <th className="py-2.5 ps-3 text-start">{t.dialect.explanation}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/50 text-sm">
+                  <tbody className="divide-y divide-white/[0.05] text-sm">
                     {result.matches.map((m, idx) => {
                       const def = DIALECTS[m.dialectId];
                       return (
                         <tr
                           key={`${m.start}-${idx}`}
-                          className="hover:bg-slate-800/30 transition-colors"
+                          className="even:bg-white/[0.02] hover:bg-white/[0.05] transition-colors"
                         >
-                          <td className="py-2.5 pe-3 font-arabic text-base font-semibold text-white" dir="rtl">
+                          <td className="py-2.5 pe-3 font-arabic font-semibold text-white" dir="auto">
                             {m.token}
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap text-xs text-slate-200">

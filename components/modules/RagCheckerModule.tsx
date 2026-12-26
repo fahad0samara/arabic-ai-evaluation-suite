@@ -11,6 +11,7 @@ import {
 import type { Language, RagAnalysisResult } from '@/types/eval';
 import type { Translations } from '@/lib/i18n';
 import { RAG_PRESETS } from '@/lib/synthetic-data';
+import { getScoreTheme } from '@/lib/score-semantics';
 import { RadialScoreRing } from '@/components/ui/Charts';
 
 interface RagCheckerModuleProps {
@@ -36,22 +37,16 @@ export function RagCheckerModule({
   onCheck,
   onLoadPreset,
 }: RagCheckerModuleProps) {
-  const ringColor = !result
-    ? '#64748b'
-    : result.groundedness >= 75
-    ? '#10b981'
-    : result.groundedness >= 45
-    ? '#f59e0b'
-    : '#f43f5e';
+  const ringColor = !result ? '#64748b' : getScoreTheme(result.groundedness).hex;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+          <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] text-white">
             {t.rag.title}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400 max-w-2xl leading-relaxed">
+          <p className="mt-1.5 text-[13px] text-slate-300 max-w-2xl leading-snug">
             {t.rag.subtitle}
           </p>
         </div>
@@ -59,9 +54,9 @@ export function RagCheckerModule({
         <button
           type="button"
           onClick={onCheck}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-violet-600/90 hover:bg-violet-500 border border-violet-400/25 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
-          <Sparkles className="w-4 h-4" />
+          <Sparkles className="w-3.5 h-3.5" />
           <span>{t.rag.checkBtn}</span>
         </button>
       </div>
@@ -89,12 +84,12 @@ export function RagCheckerModule({
             </label>
             <textarea
               id="rag-source"
-              dir="rtl"
+              dir="auto"
               rows={6}
               value={source}
               onChange={(e) => setSource(e.target.value)}
               placeholder={t.rag.sourcePlaceholder}
-              className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-sm leading-8 text-slate-100 placeholder:text-slate-600 focus:border-cyan-400 outline-none resize-y"
+              className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 outline-none resize-y"
             />
           </div>
 
@@ -104,12 +99,12 @@ export function RagCheckerModule({
             </label>
             <textarea
               id="rag-answer"
-              dir="rtl"
+              dir="auto"
               rows={6}
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               placeholder={t.rag.answerPlaceholder}
-              className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-sm leading-8 text-slate-100 placeholder:text-slate-600 focus:border-violet-400 outline-none resize-y"
+              className="font-arabic w-full rounded-lg bg-slate-950/70 border border-slate-700/80 px-3.5 py-3 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 outline-none resize-y"
             />
           </div>
         </div>
@@ -209,7 +204,7 @@ export function RagCheckerModule({
                       </div>
                     </div>
 
-                    <p dir="rtl" className="font-arabic text-base leading-8 text-slate-100">
+                    <p dir="auto" className="font-arabic text-slate-100">
                       {item.sentence}
                     </p>
 
@@ -220,22 +215,22 @@ export function RagCheckerModule({
                       </div>
                     )}
 
-                    <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 px-3.5 py-2.5 space-y-1.5">
-                      <div className="text-[11px] font-medium text-slate-500">
+                    <div className="rounded-lg bg-slate-950/60 border border-white/[0.08] px-3.5 py-2.5 space-y-1.5">
+                      <div className="text-[11px] font-medium text-slate-400">
                         {t.rag.evidenceLabel}
                       </div>
                       {item.evidenceSnippet ? (
-                        <p dir="rtl" className="font-arabic text-xs leading-7 text-slate-300">
+                        <p dir="auto" className="font-arabic text-slate-200">
                           {item.evidenceSnippet}
                         </p>
                       ) : (
-                        <p className="text-xs text-slate-500 italic">{t.rag.noEvidence}</p>
+                        <p className="text-xs text-slate-400 italic">{t.rag.noEvidence}</p>
                       )}
 
                       {item.matchedTerms.length > 0 && (
-                        <div className="pt-1 text-[11px] text-slate-500">
+                        <div className="pt-1 text-[11px] text-slate-400">
                           <span>{t.rag.matchedTermsLabel}: </span>
-                          <span dir="rtl" className="font-arabic text-cyan-300/90">
+                          <span dir="auto" className="font-arabic-compact text-cyan-300/95">
                             {item.matchedTerms.join('، ')}
                           </span>
                         </div>

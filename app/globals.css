@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-ibm-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-ibm-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #070b12;
+  --color-surface: #0d1421;
+  --color-surface-elevated: #121b2d;
+  --color-violet-accent: #8b5cf6;
+  --color-cyan-accent: #22d3ee;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #070b12;
+  --bg-glass: rgba(13, 20, 33, 0.72);
+  --bg-glass-strong: rgba(16, 24, 40, 0.88);
+  --border-hairline: rgba(148, 163, 184, 0.12);
+  --border-highlight: rgba(139, 92, 246, 0.35);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: #e2e8f0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(34, 211, 238, 0.08), transparent 55%),
+    linear-gradient(180deg, #070b12 0%, #090e18 100%);
+  background-attachment: fixed;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-ibm-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: var(--font-inter), var(--font-ibm-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-arabic {
+  font-family: var(--font-ibm-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.glass-panel {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-panel-strong {
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom accessible range slider */
+input[type="range"].eval-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  outline: none;
+}
+
+input[type="range"].eval-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid var(--slider-accent, #8b5cf6);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].eval-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].eval-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid var(--slider-accent, #8b5cf6);
+  cursor: pointer;
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+/* Thin dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.36);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

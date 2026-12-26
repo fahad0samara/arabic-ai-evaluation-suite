@@ -1,0 +1,6 @@
+{
+  "name": "Arabic AI Evaluation Suite",
+  "description": "A dark AI evaluation workbench for Arabic LLMs featuring dialect detection, side-by-side rubric evaluation, benchmark heatmaps, RAG grounding checks, synthetic datasets, and exportable reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

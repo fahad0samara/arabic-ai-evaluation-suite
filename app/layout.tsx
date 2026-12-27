@@ -24,20 +24,22 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Arabic AI Evaluation Suite',
+  title: 'Arabic AI Evaluation Suite — by Fahad Samara',
+  authors: [{ name: 'Fahad Samara', url: 'https://github.com/fahad0samara' }],
+  creator: 'Fahad Samara',
   description:
-    'A dark AI evaluation workbench for Arabic LLMs featuring dialect detection, side-by-side rubric evaluation, benchmark heatmaps, RAG grounding checks, synthetic datasets, and exportable reports.',
+    'By Fahad Samara, AI / Full Stack engineer. Bilingual Arabic evaluation workbench: dialect detection with marker attribution, side-by-side heuristic rubric scoring, RAG grounding checks, and honest methodology — synthetic data, no live model calls.',
   openGraph: {
     title: 'Arabic AI Evaluation Suite',
     description:
-      'A dark AI evaluation workbench for Arabic LLMs featuring dialect detection, side-by-side rubric evaluation, benchmark heatmaps, RAG grounding checks, synthetic datasets, and exportable reports.',
+      'By Fahad Samara, AI / Full Stack engineer. Bilingual Arabic evaluation workbench: dialect detection with marker attribution, side-by-side heuristic rubric scoring, RAG grounding checks, and honest methodology — synthetic data, no live model calls.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Arabic AI Evaluation Suite',
     description:
-      'A dark AI evaluation workbench for Arabic LLMs featuring dialect detection, side-by-side rubric evaluation, benchmark heatmaps, RAG grounding checks, synthetic datasets, and exportable reports.',
+      'By Fahad Samara, AI / Full Stack engineer. Bilingual Arabic evaluation workbench: dialect detection with marker attribution, side-by-side heuristic rubric scoring, RAG grounding checks, and honest methodology — synthetic data, no live model calls.',
   },
 };
 

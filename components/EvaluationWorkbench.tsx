@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   AlertCircle,
   BarChart3,
+  BookOpen,
   Database,
   Download,
   FileText,
@@ -52,9 +53,9 @@ import { BenchmarkExplorerModule } from '@/components/modules/BenchmarkExplorerM
 import { RagCheckerModule } from '@/components/modules/RagCheckerModule';
 import { DatasetsModule } from '@/components/modules/DatasetsModule';
 import { ReportsModule } from '@/components/modules/ReportsModule';
+import { MethodologyModule } from '@/components/modules/MethodologyModule';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ToastContainer } from '@/components/ui/ToastContainer';
-import { ModuleSkeleton } from '@/components/ui/Charts';
 
 const STORAGE_KEY_RUNS = 'arabic-ai-eval-suite-runs-v1';
 
@@ -65,8 +66,70 @@ const NAV_ITEMS: Array<{ id: ModuleId; icon: React.ComponentType<{ className?: s
   { id: 'benchmarks', icon: BarChart3 },
   { id: 'rag', icon: ShieldCheck },
   { id: 'datasets', icon: Database },
+  { id: 'methodology', icon: BookOpen },
   { id: 'reports', icon: FileText },
 ];
+
+const MODULE_IDS: ModuleId[] = [
+  'overview',
+  'dialect',
+  'evaluator',
+  'benchmarks',
+  'rag',
+  'datasets',
+  'methodology',
+  'reports',
+];
+
+function moduleFromHash(): ModuleId | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  return (MODULE_IDS as string[]).includes(raw) ? (raw as ModuleId) : null;
+}
+
+const RUBRIC_KEYS = [
+  'fluency',
+  'accuracy',
+  'dialectFit',
+  'safety',
+  'coherence',
+  'instructionFollowing',
+] as const;
+
+function isRubricScores(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  return RUBRIC_KEYS.every(
+    (key) => typeof record[key] === 'number' && Number.isFinite(record[key])
+  );
+}
+
+function isEvalRun(value: unknown): value is EvalRun {
+  if (!value || typeof value !== 'object') return false;
+  const run = value as Record<string, unknown>;
+  return (
+    typeof run.id === 'string' &&
+    typeof run.createdAt === 'string' &&
+    typeof run.title === 'string' &&
+    typeof run.prompt === 'string' &&
+    typeof run.modelA === 'string' &&
+    typeof run.modelB === 'string' &&
+    typeof run.responseA === 'string' &&
+    typeof run.responseB === 'string' &&
+    typeof run.avgA === 'number' &&
+    typeof run.avgB === 'number' &&
+    (run.winner === 'A' || run.winner === 'B' || run.winner === 'Tie') &&
+    isRubricScores(run.scoresA) &&
+    isRubricScores(run.scoresB) &&
+    isRubricScores(run.autoScoresA) &&
+    isRubricScores(run.autoScoresB)
+  );
+}
+
+interface ConfirmRequest {
+  message: string;
+  onConfirm: () => void;
+}
 
 function createDraftFromPreset(presetIndex: number): EvaluatorDraft {
   const p = EVAL_PRESETS[presetIndex] || EVAL_PRESETS[0];
@@ -92,9 +155,13 @@ function createDraftFromPreset(presetIndex: number): EvaluatorDraft {
 export function EvaluationWorkbench() {
   const [lang, setLang] = useState<Language>('en');
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
-  const [moduleLoading, setModuleLoading] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const confirmCancelRef = useRef<HTMLButtonElement>(null);
+  const storageSaveFailedRef = useRef(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Persisted run history
@@ -117,52 +184,32 @@ export function EvaluationWorkbench() {
     checkRagGrounding(RAG_PRESETS[0].source, RAG_PRESETS[0].answer)
   );
 
+  // Dirty-draft baselines: last loaded/saved content per surface (F7)
+  const dialectBaselineRef = useRef(DIALECTS.levantine.sample);
+  const evalBaselineRef = useRef(JSON.stringify(createDraftFromPreset(0)));
+  const ragBaselineRef = useRef(
+    JSON.stringify({ source: RAG_PRESETS[0].source, answer: RAG_PRESETS[0].answer })
+  );
+
   const t = TRANSLATIONS[lang];
 
-  // Hydrate runs from localStorage without synchronous setState in effect
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem(STORAGE_KEY_RUNS);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) {
-            setRuns(parsed);
-          }
-        }
-      } catch {
-        // Ignore storage access errors
-      } finally {
-        setRunsLoaded(true);
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Persist runs to localStorage
-  useEffect(() => {
-    if (!runsLoaded) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY_RUNS, JSON.stringify(runs));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [runs, runsLoaded]);
-
-  // Sync document dir & lang on language toggle
-  useEffect(() => {
-    const dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.dir = dir;
-    document.documentElement.lang = lang;
-  }, [lang]);
-
   const notify = useCallback(
-    (message: string, type: ToastItem['type'] = 'info') => {
+    (
+      message: string,
+      type: ToastItem['type'] = 'info',
+      options?: { actionLabel?: string; onAction?: () => void; durationMs?: number }
+    ) => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((item) => item.id !== id));
-      }, 3400);
+      setToasts((prev) => [
+        ...prev.slice(-3),
+        { id, message, type, actionLabel: options?.actionLabel, onAction: options?.onAction },
+      ]);
+      setTimeout(
+        () => {
+          setToasts((prev) => prev.filter((item) => item.id !== id));
+        },
+        options?.durationMs ?? 3400
+      );
     },
     []
   );
@@ -170,6 +217,66 @@ export function EvaluationWorkbench() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
+
+  const requestConfirm = useCallback((message: string, onConfirm: () => void) => {
+    setConfirmRequest({ message, onConfirm });
+  }, []);
+
+  const guardOverwrite = useCallback(
+    (dirty: boolean, message: string, action: () => void) => {
+      if (dirty) requestConfirm(message, action);
+      else action();
+    },
+    [requestConfirm]
+  );
+
+
+  // Hydrate runs from localStorage with schema validation (F10)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY_RUNS);
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (!Array.isArray(parsed)) {
+            notify(TRANSLATIONS.en.guards.storageInvalid, 'warning');
+          } else {
+            const valid = parsed.filter(isEvalRun);
+            if (valid.length !== parsed.length) {
+              notify(TRANSLATIONS.en.guards.storageInvalid, 'warning');
+            }
+            setRuns(valid);
+          }
+        }
+      } catch {
+        notify(TRANSLATIONS.en.guards.storageLoadFailed, 'warning');
+      } finally {
+        setRunsLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [notify]);
+
+  // Persist runs to localStorage; surface failures instead of swallowing (F10)
+  useEffect(() => {
+    if (!runsLoaded) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY_RUNS, JSON.stringify(runs));
+      storageSaveFailedRef.current = false;
+    } catch {
+      if (!storageSaveFailedRef.current) {
+        storageSaveFailedRef.current = true;
+        notify(t.guards.storageSaveFailed, 'warning', { durationMs: 8000 });
+      }
+    }
+  }, [runs, runsLoaded, notify, t.guards.storageSaveFailed]);
+
+  // Sync document dir & lang on language toggle
+  useEffect(() => {
+    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = dir;
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const toggleLanguage = useCallback(() => {
     setLang((prev) => (prev === 'en' ? 'ar' : 'en'));
@@ -186,6 +293,80 @@ export function EvaluationWorkbench() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Hash routing: deep links, restore on load, back/forward (F5)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const initial = moduleFromHash();
+      if (initial) setActiveModule(initial);
+    }, 0);
+    const onHashChange = () => {
+      const next = moduleFromHash();
+      if (next) {
+        setActiveModule(next);
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, []);
+
+  // Mobile drawer: Esc, focus trap, focus return (F19)
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const drawer = drawerRef.current;
+    const menuButton = menuButtonRef.current;
+    const focusables = () =>
+      drawer
+        ? Array.from(
+            drawer.querySelectorAll<HTMLElement>(
+              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => !el.hasAttribute('disabled'))
+        : [];
+    focusables()[0]?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileNavOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      menuButton?.focus();
+    };
+  }, [mobileNavOpen]);
+
+  // Confirm dialog: initial focus on the safe choice, Esc cancels
+  useEffect(() => {
+    if (!confirmRequest) return;
+    confirmCancelRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setConfirmRequest(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmRequest]);
 
   const handleExportJson = useCallback(() => {
     const snapshot = {
@@ -217,13 +398,13 @@ export function EvaluationWorkbench() {
       context: m.contextWindow,
       license: m.license,
       latency_ms: m.latencyMs,
-      avg_score: m.avgScore,
+      avg_score_illustrative: Math.round(m.avgScore),
       mmlu_ar: m.tasks.mmlu_ar,
       dialect_qa: m.tasks.dialect_qa,
       translation: m.tasks.translation,
       summarization: m.tasks.summarization,
       reasoning: m.tasks.reasoning,
-      safety: m.tasks.safety,
+      tone_check_illustrative: m.tasks.safety,
     }));
     triggerDownload(
       toCsvString(rows),
@@ -237,14 +418,9 @@ export function EvaluationWorkbench() {
     (module: ModuleId) => {
       setMobileNavOpen(false);
       if (module === activeModule) return;
-      const reduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Hash push gives deep links plus working back/forward (F5)
+      window.location.hash = `/${module}`;
       setActiveModule(module);
-      if (!reduced) {
-        setModuleLoading(true);
-        window.setTimeout(() => setModuleLoading(false), 110);
-      }
     },
     [activeModule]
   );
@@ -252,18 +428,24 @@ export function EvaluationWorkbench() {
   const handleSelectDialectSample = useCallback(
     (dialectId: DialectId) => {
       const sample = DIALECTS[dialectId].sample;
-      setDialectText(sample);
-      setDialectResult(detectDialect(sample));
-      setActiveModule('dialect');
-      setMobileNavOpen(false);
-      notify(
-        lang === 'ar'
-          ? `تم تحليل عينة: ${DIALECTS[dialectId].nameAr}`
-          : `Analyzed ${DIALECTS[dialectId].nameEn} sample.`,
-        'info'
-      );
+      const apply = () => {
+        dialectBaselineRef.current = sample;
+        setDialectText(sample);
+        setDialectResult(detectDialect(sample));
+        window.location.hash = '/dialect';
+        setActiveModule('dialect');
+        setMobileNavOpen(false);
+        notify(
+          lang === 'ar'
+            ? `تم تحليل عينة: ${DIALECTS[dialectId].nameAr}`
+            : `Analyzed ${DIALECTS[dialectId].nameEn} sample.`,
+          'info'
+        );
+      };
+      const dirty = dialectText !== dialectBaselineRef.current && dialectText.trim() !== '';
+      guardOverwrite(dirty && dialectText !== sample, t.guards.overwriteSample, apply);
     },
-    [lang, notify]
+    [dialectText, guardOverwrite, lang, notify, t.guards.overwriteSample]
   );
 
   const handleAnalyzeDialect = useCallback(
@@ -274,8 +456,8 @@ export function EvaluationWorkbench() {
       if (target.trim()) {
         notify(
           lang === 'ar'
-            ? `اللهجة الأقرب: ${DIALECTS[res.detectedDialect].nameAr} (${res.confidence.toFixed(1)}%)`
-            : `Detected: ${DIALECTS[res.detectedDialect].nameEn} (${res.confidence.toFixed(1)}%)`,
+            ? `اللهجة الأقرب: ${DIALECTS[res.detectedDialect].nameAr} (حصة الكلمات الدالة ${Math.round(res.confidence)}%)`
+            : `Closest variety: ${DIALECTS[res.detectedDialect].nameEn} (marker share ${Math.round(res.confidence)}%)`,
           'success'
         );
       }
@@ -286,18 +468,25 @@ export function EvaluationWorkbench() {
   const handleLoadEvalPreset = useCallback(
     (presetId: string) => {
       const idx = EVAL_PRESETS.findIndex((p) => p.id === presetId);
-      if (idx !== -1) {
-        setEvalDraft(createDraftFromPreset(idx));
+      if (idx === -1) return;
+      const apply = () => {
+        const draft = createDraftFromPreset(idx);
+        evalBaselineRef.current = JSON.stringify(draft);
+        setEvalDraft(draft);
         notify(
           lang === 'ar' ? 'تم تحميل المثال وإعادة التقييم.' : 'Example loaded and auto-scored.',
           'info'
         );
-      }
+      };
+      const dirty = JSON.stringify(evalDraft) !== evalBaselineRef.current;
+      guardOverwrite(dirty, t.guards.overwriteDraft, apply);
     },
-    [lang, notify]
+    [evalDraft, guardOverwrite, lang, notify, t.guards.overwriteDraft]
   );
 
   const handleRecomputeEvalAuto = useCallback(() => {
+    const apply = () => {
+    const wasDirty = JSON.stringify(evalDraft) !== evalBaselineRef.current;
     const autoA = scoreResponseHeuristically(
       evalDraft.prompt,
       evalDraft.responseA,
@@ -308,29 +497,39 @@ export function EvaluationWorkbench() {
       evalDraft.responseB,
       evalDraft.targetDialect
     );
-    setEvalDraft((prev) => ({
-      ...prev,
+    const nextDraft: EvaluatorDraft = {
+      ...evalDraft,
       autoScoresA: autoA,
       autoScoresB: autoB,
       scoresA: { ...autoA },
       scoresB: { ...autoB },
       manualOverrideA: false,
       manualOverrideB: false,
-    }));
+    };
+    if (!wasDirty) evalBaselineRef.current = JSON.stringify(nextDraft);
+    setEvalDraft(nextDraft);
     notify(t.evaluator.autoScoredToast, 'success');
-  }, [evalDraft.prompt, evalDraft.responseA, evalDraft.responseB, evalDraft.targetDialect, notify, t.evaluator.autoScoredToast]);
+    };
+    guardOverwrite(
+      evalDraft.manualOverrideA || evalDraft.manualOverrideB,
+      t.guards.recomputeManual,
+      apply
+    );
+  }, [evalDraft, guardOverwrite, notify, t.evaluator.autoScoredToast, t.guards.recomputeManual]);
 
   const handleSaveRun = useCallback(
     (run: EvalRun) => {
+      evalBaselineRef.current = JSON.stringify(evalDraft);
       setRuns((prev) => [run, ...prev]);
       notify(t.evaluator.savedToast, 'success');
     },
-    [notify, t.evaluator.savedToast]
+    [evalDraft, notify, t.evaluator.savedToast]
   );
 
   const handleLoadRun = useCallback(
     (run: EvalRun) => {
-      setEvalDraft({
+      const apply = () => {
+      const draft: EvaluatorDraft = {
         title: run.title,
         prompt: run.prompt,
         targetDialect: run.targetDialect,
@@ -344,25 +543,52 @@ export function EvaluationWorkbench() {
         scoresB: { ...run.scoresB },
         manualOverrideA: run.manualOverrideA,
         manualOverrideB: run.manualOverrideB,
-      });
+      };
+      evalBaselineRef.current = JSON.stringify(draft);
+      setEvalDraft(draft);
+      window.location.hash = '/evaluator';
       setActiveModule('evaluator');
       setMobileNavOpen(false);
+      };
+      const dirty = JSON.stringify(evalDraft) !== evalBaselineRef.current;
+      guardOverwrite(dirty, t.guards.overwriteRun, apply);
     },
-    []
+    [evalDraft, guardOverwrite, t.guards.overwriteRun]
   );
 
   const handleDeleteRun = useCallback(
     (runId: string) => {
+      const index = runs.findIndex((r) => r.id === runId);
+      if (index === -1) return;
+      const removed = runs[index];
       setRuns((prev) => prev.filter((r) => r.id !== runId));
-      notify(t.reports.deletedToast, 'info');
+      notify(t.guards.deletedUndo, 'info', {
+        actionLabel: t.guards.undo,
+        durationMs: 8000,
+        onAction: () =>
+          setRuns((prev) => {
+            if (prev.some((r) => r.id === removed.id)) return prev;
+            const next = [...prev];
+            next.splice(Math.min(index, next.length), 0, removed);
+            return next;
+          }),
+      });
     },
-    [notify, t.reports.deletedToast]
+    [notify, runs, t.guards.deletedUndo, t.guards.undo]
   );
 
   const handleClearHistory = useCallback(() => {
-    setRuns([]);
-    notify(t.reports.clearedToast, 'warning');
-  }, [notify, t.reports.clearedToast]);
+    if (runs.length === 0) return;
+    requestConfirm(t.guards.clearConfirm, () => {
+      const previous = runs;
+      setRuns([]);
+      notify(t.guards.clearedUndo, 'warning', {
+        actionLabel: t.guards.undo,
+        durationMs: 8000,
+        onAction: () => setRuns(previous),
+      });
+    });
+  }, [notify, requestConfirm, runs, t.guards.clearConfirm, t.guards.clearedUndo, t.guards.undo]);
 
   const handleRagCheck = useCallback(() => {
     const res = checkRagGrounding(ragSource, ragAnswer);
@@ -374,11 +600,20 @@ export function EvaluationWorkbench() {
     (presetId: string) => {
       const preset = RAG_PRESETS.find((p) => p.id === presetId);
       if (!preset) return;
-      setRagSource(preset.source);
-      setRagAnswer(preset.answer);
-      setRagResult(checkRagGrounding(preset.source, preset.answer));
+      const apply = () => {
+        ragBaselineRef.current = JSON.stringify({
+          source: preset.source,
+          answer: preset.answer,
+        });
+        setRagSource(preset.source);
+        setRagAnswer(preset.answer);
+        setRagResult(checkRagGrounding(preset.source, preset.answer));
+      };
+      const dirty =
+        JSON.stringify({ source: ragSource, answer: ragAnswer }) !== ragBaselineRef.current;
+      guardOverwrite(dirty, t.guards.overwriteRag, apply);
     },
-    []
+    [guardOverwrite, ragAnswer, ragSource, t.guards.overwriteRag]
   );
 
   return (
@@ -389,10 +624,13 @@ export function EvaluationWorkbench() {
         <div className="h-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileNavOpen((prev) => !prev)}
               className="lg:hidden p-1.5 -ms-1.5 text-slate-300 hover:text-white rounded-md hover:bg-white/[0.06] transition-colors shrink-0"
               aria-label={mobileNavOpen ? t.closeMenu : t.openMenu}
+              aria-expanded={mobileNavOpen}
+              aria-controls="mobile-nav-drawer"
             >
               {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -461,9 +699,9 @@ export function EvaluationWorkbench() {
 
       {/* Compact Synthetic Data Banner */}
       <div className="border-b border-amber-500/20 bg-amber-500/[0.06]">
-        <div className="px-3 sm:px-4 lg:px-5 py-1 flex items-center justify-center gap-1.5 text-[11px] text-amber-200/95">
+        <div className="px-3 sm:px-4 lg:px-5 py-1.5 flex items-center justify-center gap-1.5 text-[11px] text-amber-200/95">
           <AlertCircle className="w-3 h-3 text-amber-400 shrink-0" />
-          <span className="font-mono text-[10px] sm:text-[11px] text-center tracking-wide truncate">
+          <span className="font-mono text-[10px] sm:text-[11px] text-center tracking-wide whitespace-normal break-words leading-snug">
             {t.syntheticBanner}
           </span>
         </div>
@@ -522,6 +760,11 @@ export function EvaluationWorkbench() {
                 className="lg:hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"
               />
               <motion.aside
+                ref={drawerRef}
+                id="mobile-nav-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-label={t.appName}
                 initial={{ x: lang === 'ar' ? 280 : -280 }}
                 animate={{ x: 0 }}
                 exit={{ x: lang === 'ar' ? 280 : -280 }}
@@ -602,17 +845,6 @@ export function EvaluationWorkbench() {
         {/* Active Module Content */}
         <main className="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-3.5 max-w-[1440px]">
           <AnimatePresence mode="wait">
-            {moduleLoading ? (
-              <motion.div
-                key="skeleton"
-                initial={{ opacity: 0.6 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.08 }}
-              >
-                <ModuleSkeleton />
-              </motion.div>
-            ) : (
             <motion.div
               key={activeModule}
               initial={{ opacity: 0, y: 6 }}
@@ -676,6 +908,10 @@ export function EvaluationWorkbench() {
                 <DatasetsModule lang={lang} t={t} onNotify={notify} />
               )}
 
+              {activeModule === 'methodology' && (
+                <MethodologyModule lang={lang} t={t} />
+              )}
+
               {activeModule === 'reports' && (
                 <ReportsModule
                   lang={lang}
@@ -691,10 +927,53 @@ export function EvaluationWorkbench() {
                 />
               )}
             </motion.div>
-            )}
           </AnimatePresence>
         </main>
       </div>
+
+      {confirmRequest && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setConfirmRequest(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirm-dialog-title"
+            aria-describedby="confirm-dialog-message"
+            className="glass-panel-strong rounded-[12px] p-5 max-w-sm w-full shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="confirm-dialog-title" className="text-[15px] font-semibold text-white">
+              {t.guards.confirmTitle}
+            </h2>
+            <p id="confirm-dialog-message" className="mt-2 text-[13px] leading-relaxed text-slate-300">
+              {confirmRequest.message}
+            </p>
+            <div className="mt-4 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+              <button
+                ref={confirmCancelRef}
+                type="button"
+                onClick={() => setConfirmRequest(null)}
+                className="px-3.5 py-2 text-xs font-medium text-slate-100 hover:text-white bg-transparent hover:bg-white/[0.06] border border-white/[0.14] rounded-lg transition-colors"
+              >
+                {t.guards.keepCurrent}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = confirmRequest.onConfirm;
+                  setConfirmRequest(null);
+                  action();
+                }}
+                className="px-3.5 py-2 text-xs font-semibold text-white bg-rose-600/90 hover:bg-rose-500 border border-rose-400/25 rounded-lg transition-colors"
+              >
+                {t.guards.confirmAction}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CommandPalette
         open={paletteOpen}

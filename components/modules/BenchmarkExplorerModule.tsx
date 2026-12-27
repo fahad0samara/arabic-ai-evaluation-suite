@@ -218,7 +218,7 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
                                 isSelected ? 'ring-2 ring-white' : ''
                               }`}
                             >
-                              {val.toFixed(1)}
+                              {Math.round(val)}
                             </button>
                           </td>
                         );
@@ -252,7 +252,7 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
 
               <div className="flex items-baseline justify-between rounded-lg bg-slate-950/60 border border-slate-800 px-4 py-3">
                 <span className="text-3xl font-semibold font-mono tabular-nums text-white">
-                  {activeModel.tasks[activeTask.id].toFixed(1)}%
+                  {Math.round(activeModel.tasks[activeTask.id])}%
                 </span>
                 {(() => {
                   const delta = Number(
@@ -266,7 +266,7 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
                         }`}
                       >
                         {delta >= 0 ? '+' : ''}
-                        {delta.toFixed(1)}
+                        {Math.round(delta)}
                       </div>
                       <div className="text-[11px] text-slate-500">{t.benchmarks.vsMean}</div>
                     </div>
@@ -335,14 +335,14 @@ export function BenchmarkExplorerModule({ lang, t }: BenchmarkExplorerModuleProp
                     {m.name}
                   </td>
                   <td className="py-3 px-2.5 text-end font-mono tabular-nums font-semibold text-cyan-300">
-                    {m.avgScore.toFixed(1)}
+                    {Math.round(m.avgScore)}
                   </td>
                   {BENCHMARK_TASKS.map((tk) => (
                     <td
                       key={tk.id}
                       className="py-3 px-2.5 text-end font-mono tabular-nums text-slate-300"
                     >
-                      {m.tasks[tk.id].toFixed(1)}
+                      {Math.round(m.tasks[tk.id])}
                     </td>
                   ))}
                   <td className="py-3 ps-2.5 text-end font-mono tabular-nums text-slate-400">

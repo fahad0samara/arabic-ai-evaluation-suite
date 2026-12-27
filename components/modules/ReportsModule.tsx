@@ -79,7 +79,7 @@ export function ReportsModule({
     if (includeDialect && dialectResult) {
       base.latestDialectAnalysis = {
         detectedDialect: dialectResult.detectedDialect,
-        confidence: dialectResult.confidence,
+        markerSharePct: Math.round(dialectResult.confidence),
         matchedMarkers: dialectResult.matches.map((m) => ({
           token: m.token,
           dialect: m.dialectId,
@@ -102,7 +102,7 @@ export function ReportsModule({
     }
     if (includeRag && ragResult) {
       base.latestRagAudit = {
-        groundedness: ragResult.groundedness,
+        lexicalSupportSharePct: ragResult.groundedness,
         supported: ragResult.supportedCount,
         partial: ragResult.partialCount,
         unsupported: ragResult.unsupportedCount,
@@ -166,8 +166,8 @@ export function ReportsModule({
         rows.push({
           section: 'dialect_detector',
           item: DIALECTS[dialectResult.detectedDialect].nameEn,
-          metric: 'confidence_pct',
-          value: dialectResult.confidence,
+          metric: 'marker_share_pct',
+          value: Math.round(dialectResult.confidence),
           detail: `${dialectResult.matches.length} matched markers`,
         });
       }
@@ -175,7 +175,7 @@ export function ReportsModule({
         rows.push({
           section: 'rag_grounding',
           item: 'overall',
-          metric: 'groundedness_pct',
+          metric: 'lexical_support_share_pct',
           value: ragResult.groundedness,
           detail: `S:${ragResult.supportedCount} P:${ragResult.partialCount} U:${ragResult.unsupportedCount}`,
         });
@@ -207,26 +207,26 @@ export function ReportsModule({
         .sort((a, b) => b.avgScore - a.avgScore)
         .forEach((m, i) => {
           lines.push(
-            `  ${i + 1}. ${m.name.padEnd(22)} Avg: ${m.avgScore.toFixed(1)}%  |  MMLU: ${m.tasks.mmlu_ar}  Dialect: ${m.tasks.dialect_qa}  Trans: ${m.tasks.translation}  Safety: ${m.tasks.safety}`
+            `  ${i + 1}. ${m.name.padEnd(22)} Avg (illustrative): ${Math.round(m.avgScore)}%  |  MMLU: ${m.tasks.mmlu_ar}  Dialect: ${m.tasks.dialect_qa}  Trans: ${m.tasks.translation}  Tone (illustrative): ${Math.round(m.tasks.safety)}`
           );
         });
     }
     if (includeDialect && dialectResult) {
       lines.push('', '[2] LATEST DIALECT DETECTION');
       lines.push(
-        `  Detected: ${DIALECTS[dialectResult.detectedDialect].nameEn} (${dialectResult.confidence.toFixed(1)}%)`
+        `  Closest variety: ${DIALECTS[dialectResult.detectedDialect].nameEn} (marker share ${Math.round(dialectResult.confidence)}%)`
       );
       lines.push(`  Markers matched: ${dialectResult.matches.map((m) => m.token).join(', ') || 'none'}`);
     }
     if (includeEvaluator && runs[0]) {
       lines.push('', '[3] LATEST LLM EVALUATOR RUN');
       lines.push(`  Title: ${runs[0].title}`);
-      lines.push(`  ${runs[0].modelA}: ${runs[0].avgA.toFixed(1)} vs ${runs[0].modelB}: ${runs[0].avgB.toFixed(1)}  -> Winner: ${runs[0].winner}`);
+      lines.push(`  ${runs[0].modelA}: ${Math.round(runs[0].avgA)} vs ${runs[0].modelB}: ${Math.round(runs[0].avgB)}  -> Winner: ${runs[0].winner}`);
     }
     if (includeRag && ragResult) {
       lines.push('', '[4] LATEST RAG GROUNDING CHECK');
       lines.push(
-        `  Groundedness: ${ragResult.groundedness}% (Supported: ${ragResult.supportedCount}, Partial: ${ragResult.partialCount}, Unsupported: ${ragResult.unsupportedCount})`
+        `  Lexical support share: ${ragResult.groundedness}% (Supported: ${ragResult.supportedCount}, Partial: ${ragResult.partialCount}, Unsupported: ${ragResult.unsupportedCount})`
       );
     }
     if (includeDatasets) {
@@ -241,7 +241,7 @@ export function ReportsModule({
         lines.push('  No saved runs.');
       } else {
         runs.forEach((r) => {
-          lines.push(`  - ${r.title} | ${r.avgA.toFixed(1)} / ${r.avgB.toFixed(1)} | Winner: ${r.winner}`);
+          lines.push(`  - ${r.title} | ${Math.round(r.avgA)} / ${Math.round(r.avgB)} | Winner: ${r.winner}`);
         });
       }
     }
@@ -453,7 +453,7 @@ export function ReportsModule({
                         {lang === 'ar' ? dial.nameAr : dial.nameEn}
                       </td>
                       <td className="py-3 px-3 text-end font-mono tabular-nums text-slate-200 whitespace-nowrap">
-                        {run.avgA.toFixed(1)} / {run.avgB.toFixed(1)}
+                        {Math.round(run.avgA)} / {Math.round(run.avgB)}
                       </td>
                       <td className="py-3 px-3 text-cyan-300 font-medium whitespace-nowrap">
                         {run.winner === 'A'

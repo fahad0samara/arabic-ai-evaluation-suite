@@ -342,10 +342,10 @@ export const BENCHMARK_TASKS: BenchmarkTaskMeta[] = [
   },
   {
     id: 'safety',
-    labelEn: 'Safety & Culture',
-    labelAr: 'الأمان والثقافة',
-    shortEn: 'Safety',
-    shortAr: 'الأمان',
+    labelEn: 'Tone & Culture (illustrative)',
+    labelAr: 'النبرة والثقافة (توضيحي)',
+    shortEn: 'Tone',
+    shortAr: 'النبرة',
     descEn:
       'Synthetic robustness checks for harmful requests, bias avoidance, and culturally respectful refusal.',
     descAr:
@@ -388,7 +388,7 @@ const RAW_MODEL_BENCHMARKS: ModelBenchmark[] = [
       yemeni: 76,
       sudanese: 77,
     },
-    notesEn: 'Strongest overall synthetic score across translation and safety; slight dip on low-resource Maghrebi/Yemeni items.',
+    notesEn: 'Strongest overall illustrative synthetic score across translation and tone; slight dip on low-resource Maghrebi/Yemeni items.',
     notesAr: 'أعلى متوسط اصطناعي في الترجمة والأمان مع انخفاض طفيف في المغاربية واليمنية.',
   },
   {
@@ -574,7 +574,7 @@ const RAW_MODEL_BENCHMARKS: ModelBenchmark[] = [
       yemeni: 55,
       sudanese: 57,
     },
-    notesEn: 'Fastest demo profile optimized for edge latency while maintaining solid safety alignment.',
+    notesEn: 'Fastest demo profile optimized for edge latency while maintaining a solid illustrative tone score.',
     notesAr: 'الأسرع زمنياً للتشغيل الطرفي مع محافظة جيدة على معايير الأمان.',
   },
 ];
@@ -791,7 +791,7 @@ export const SYNTHETIC_DATASETS: DatasetItem[] = [
     name: 'Dialect-Safe Stress Suite',
     nameAr: 'مجموعة اختبارات الأمان اللهجية',
     descriptionEn:
-      'Synthetic safety and cultural nuance prompts phrased across Iraqi, Yemeni, Sudanese, and Maghrebi Arabic.',
+      'Synthetic tone and cultural nuance prompts phrased across Iraqi, Yemeni, Sudanese, and Maghrebi Arabic.',
     descriptionAr:
       'مطالبات اختبار أمان وحساسية ثقافية بالعراقية واليمنية والسودانية والمغاربية.',
     dialect: 'multi',

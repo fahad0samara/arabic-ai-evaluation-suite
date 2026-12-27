@@ -319,17 +319,17 @@ export function LlmEvaluatorModule({
         <div className="flex items-center gap-6 font-mono tabular-nums">
           <div className="text-end">
             <div className="text-[11px] text-slate-300">{draft.modelA}</div>
-            <div className={`text-2xl font-semibold ${getScoreTheme(avgA).textClass}`}>{avgA.toFixed(1)}</div>
+            <div className={`text-2xl font-semibold ${getScoreTheme(avgA).textClass}`}>{Math.round(avgA)}</div>
           </div>
           <div className="text-slate-500 text-sm">vs</div>
           <div className="text-end">
             <div className="text-[11px] text-slate-300">{draft.modelB}</div>
-            <div className={`text-2xl font-semibold ${getScoreTheme(avgB).textClass}`}>{avgB.toFixed(1)}</div>
+            <div className={`text-2xl font-semibold ${getScoreTheme(avgB).textClass}`}>{Math.round(avgB)}</div>
           </div>
           <div className="hidden sm:block ps-4 border-s border-slate-800 text-end">
             <div className="text-[11px] text-slate-500">{t.evaluator.margin}</div>
             <div className="text-base font-medium text-emerald-300">
-              {Math.abs(diffVal).toFixed(1)} pts
+              {Math.round(Math.abs(diffVal))} pts
             </div>
           </div>
         </div>

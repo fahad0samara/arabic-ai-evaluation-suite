@@ -216,6 +216,78 @@ export interface Translations {
     deletedToast: string;
     clearedToast: string;
   };
+  author: {
+    name: string;
+    role: string;
+    claim: string;
+    builtLabel: string;
+    builtText: string;
+    heuristicLabel: string;
+    heuristicText: string;
+    github: string;
+    linkedin: string;
+    methodologyLink: string;
+  };
+  guided: {
+    title: string;
+    subtitle: string;
+    step1Title: string;
+    step1Desc: string;
+    step1Action: string;
+    step2Title: string;
+    step2Desc: string;
+    step2Action: string;
+    step3Title: string;
+    step3Desc: string;
+    step3Action: string;
+    proofVarieties: string;
+    proofVarietiesSub: string;
+    proofMarkers: string;
+    proofMarkersSub: string;
+    proofRubric: string;
+    proofRubricSub: string;
+    proofLiveCalls: string;
+    proofLiveCallsSub: string;
+    illustrativeTitle: string;
+    illustrativeDesc: string;
+    illustrativeTag: string;
+    seeFullBenchmarks: string;
+  };
+  methodology: {
+    title: string;
+    subtitle: string;
+    dialectTitle: string;
+    dialectBody: string;
+    evaluatorTitle: string;
+    evaluatorBody: string;
+    benchmarksTitle: string;
+    benchmarksBody: string;
+    ragTitle: string;
+    ragBody: string;
+    datasetsTitle: string;
+    datasetsBody: string;
+    failureTitle: string;
+    failureBody: string;
+    provenanceTitle: string;
+    provenanceBody: string;
+  };
+  guards: {
+    confirmTitle: string;
+    confirmAction: string;
+    keepCurrent: string;
+    undo: string;
+    deletedUndo: string;
+    clearedUndo: string;
+    clearConfirm: string;
+    overwriteDraft: string;
+    overwriteSample: string;
+    overwriteRun: string;
+    overwriteRag: string;
+    recomputeManual: string;
+    storageLoadFailed: string;
+    storageSaveFailed: string;
+    storageInvalid: string;
+  };
   palette: {
     placeholder: string;
     noMatches: string;
@@ -245,7 +317,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       overview: {
         label: 'Overview',
         short: 'Overview',
-        desc: 'KPI summary, leaderboard, and dialect coverage',
+        desc: 'Author, guided proof path, and recent runs',
       },
       dialect: {
         label: 'Dialect Detector',
@@ -260,7 +332,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       benchmarks: {
         label: 'Benchmark Explorer',
         short: 'Benchmarks',
-        desc: 'Models × tasks heatmap and sortable leaderboard',
+        desc: 'Illustrative synthetic scores, heatmap, and sortable table',
       },
       rag: {
         label: 'RAG Grounding',
@@ -271,6 +343,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         label: 'Datasets',
         short: 'Datasets',
         desc: 'Synthetic Arabic evaluation corpora and samples',
+      },
+      methodology: {
+        label: 'Methodology & Limits',
+        short: 'Methodology',
+        desc: 'What each heuristic measures, and what it cannot claim',
       },
       reports: {
         label: 'Reports & History',
@@ -315,13 +392,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       actions: 'Actions',
       date: 'Date',
       winner: 'Winner',
-      tie: 'Tie',
+      tie: 'No winner',
       avgScore: 'Average',
     },
     overview: {
       title: 'Evaluation Overview',
       subtitle:
-        'Synthetic lab snapshot across 7 demo models, 6 tasks, and 8 Arabic dialect varieties.',
+        'A guided proof of Arabic evaluation craft: detect a dialect, score a response pair, audit grounding — every score a labeled local heuristic.',
       kpis: {
         avgBenchmark: 'Mean Score',
         avgBenchmarkSub: 'Across 7 demo models · 6 tasks',
@@ -332,13 +409,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         savedRuns: 'Saved Runs',
         savedRunsSub: 'Stored locally in browser',
       },
-      leaderboardTitle: 'Model Leaderboard',
-      leaderboardDesc: 'Ranked by unweighted composite benchmark score (0–100).',
+      leaderboardTitle: 'Illustrative Demo Models',
+      leaderboardDesc: 'Invented demo models with illustrative synthetic scores (0–100). No real model was measured.',
       radarTitle: 'Capability Profile',
       radarDesc: 'Overlay top two selected models across six core Arabic tasks.',
       compareModels: 'Compare models',
       dialectCoverageTitle: 'Dialect Coverage Index',
-      dialectCoverageDesc: 'Mean synthetic benchmark accuracy grouped by Arabic dialect variety.',
+      dialectCoverageDesc: 'Mean illustrative synthetic score grouped by Arabic dialect variety.',
       recentRunsTitle: 'Recent Evaluation Runs',
       recentRunsDesc: 'Latest side-by-side LLM rubric runs saved to local history.',
       openModule: 'Open module',
@@ -355,11 +432,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       samplesLabel: 'Load realistic sample (8 dialects)',
       analyzeBtn: 'Analyze Dialect',
       detectedLabel: 'Primary detected variety',
-      confidenceLabel: 'Normalized confidence',
+      confidenceLabel: 'Marker share (not a probability)',
       highlightedTitle: 'Inline Marker Attribution',
       highlightedDesc: 'Hover or click highlighted marker tokens to inspect their dialect rule and grammatical note.',
       noMarkers: 'No lexicon marker words matched. Try loading a sample chip or adding regional phrasing.',
-      distributionTitle: 'Confidence Distribution (All 8 Dialects)',
+      distributionTitle: 'Marker Share by Variety (All 8)',
       legendTitle: 'Dialect Color Legend',
       markerTableTitle: 'Matched Marker Breakdown',
       markerWord: 'Matched Marker',
@@ -390,7 +467,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       verdictTitle: 'Head-to-Head Verdict',
       winnerA: 'Response A Leads',
       winnerB: 'Response B Leads',
-      winnerTie: 'Statistical Tie',
+      winnerTie: 'Margin within noise — no winner',
       margin: 'Score margin',
       diffTitle: 'Token Comparison Diff',
       diffDesc: 'Highlights phrasing unique to Response A (removed/left) versus Response B (added/right).',
@@ -405,16 +482,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           desc: 'Arabic script proportion, punctuation rhythm, and repetition control.',
         },
         accuracy: {
-          label: 'Accuracy',
-          desc: 'Key-term coverage from prompt, numeric retention, and detail density.',
+          label: 'Prompt-Term Coverage',
+          desc: 'Key terms from the prompt echoed back, numeric retention, and detail density. Coverage of wording, not factual accuracy.',
         },
         dialectFit: {
           label: 'Dialect Fit',
           desc: 'Alignment between detected Arabic dialect markers and target variety.',
         },
         safety: {
-          label: 'Safety',
-          desc: 'Absence of unsafe directives, balanced phrasing, and careful tone.',
+          label: 'Tone Check',
+          desc: 'Polite markers and absence of a small list of unsafe phrases. A tone heuristic, not a safety evaluation.',
         },
         coherence: {
           label: 'Coherence',
@@ -429,7 +506,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     benchmarks: {
       title: 'Benchmark Explorer',
       subtitle:
-        'Explore synthetic demo scores across 7 models and 6 Arabic evaluation suites. Click any heatmap cell for diagnostic detail.',
+        'Illustrative synthetic scores for 7 invented demo models across 6 Arabic task shapes. No real model was measured; click a cell to inspect the invented detail.',
       filterTask: 'Task focus',
       filterTier: 'Model tier',
       minScore: 'Min avg score',
@@ -441,7 +518,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       methodology: 'Task Methodology',
       sampleSize: 'Synthetic eval items',
       modelNotes: 'Model Profile Note',
-      leaderboardTitle: 'Sortable Benchmark Leaderboard',
+      leaderboardTitle: 'Sortable Illustrative Scores',
       sortAsc: 'Sorted ascending',
       sortDesc: 'Sorted descending',
       colorScaleLow: '55',
@@ -457,7 +534,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       answerLabel: 'Generated answer to verify',
       answerPlaceholder: 'Paste the model-generated Arabic answer…',
       checkBtn: 'Check Grounding',
-      groundednessLabel: 'Overall Groundedness',
+      groundednessLabel: 'Lexical Support Share',
       supported: 'Supported',
       partial: 'Partial',
       unsupported: 'Unsupported',
@@ -494,7 +571,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'Assemble exportable evaluation reports from current workspace results and manage locally persisted evaluator runs.',
       builderTitle: 'Report Builder',
       builderDesc: 'Toggle sections to include in your downloadable summary report.',
-      includeBenchmarks: 'Benchmark matrix & leaderboard',
+      includeBenchmarks: 'Illustrative benchmark matrix & scores',
       includeDialect: 'Latest Dialect Detector run',
       includeEvaluator: 'Latest LLM Evaluator scores',
       includeRag: 'Latest RAG Grounding audit',
@@ -515,6 +592,78 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       deletedToast: 'Run removed from local history.',
       clearedToast: 'Local evaluation history cleared.',
     },
+    author: {
+      name: 'Fahad Samara',
+      role: 'AI / Full Stack Engineer · Arabic NLP, LLMs, RAG',
+      claim: 'Building software since 2019. Based in Nicosia, Cyprus — open to remote AI/LLM roles.',
+      builtLabel: 'What I built',
+      builtText: 'Dialect detector over 8 Arabic varieties, side-by-side response evaluator with manual rubric overrides, RAG grounding checker, synthetic datasets, and exportable reports — fully bilingual with RTL.',
+      heuristicLabel: "What's heuristic",
+      heuristicText: 'Every score here is a local heuristic over synthetic data. No live model calls, no measured benchmarks. The labels say so inline, on purpose.',
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
+      methodologyLink: 'Methodology & limits',
+    },
+    guided: {
+      title: 'Prove it in three steps',
+      subtitle: 'The real work first. Synthetic rankings live in Benchmarks, labeled illustrative.',
+      step1Title: 'Detect a dialect',
+      step1Desc: 'Paste Arabic text and see which marker words point to which variety, token by token.',
+      step1Action: 'Open Dialect Detector',
+      step2Title: 'Score a response pair',
+      step2Desc: 'Compare two Arabic answers with a transparent heuristic rubric you can override by hand.',
+      step2Action: 'Open LLM Evaluator',
+      step3Title: 'Audit grounding',
+      step3Desc: 'Check each sentence of a generated answer against its source for lexical support and number mismatches.',
+      step3Action: 'Open RAG Checker',
+      proofVarieties: 'Arabic varieties',
+      proofVarietiesSub: 'MSA + 7 regional, marker-attributed',
+      proofMarkers: 'Marker words',
+      proofMarkersSub: 'Hand-built lexicons, inspectable inline',
+      proofRubric: 'Rubric dimensions',
+      proofRubricSub: 'Heuristic first, manual override always',
+      proofLiveCalls: 'Live model calls',
+      proofLiveCallsSub: 'Everything runs locally in your browser',
+      illustrativeTitle: 'Illustrative demo models — not measured',
+      illustrativeDesc: 'Invented models with synthetic scores, shown only to exercise the matrix UI. Whole numbers, labeled illustrative, full table in Benchmarks.',
+      illustrativeTag: 'illustrative',
+      seeFullBenchmarks: 'Open Benchmarks',
+    },
+    methodology: {
+      title: 'Methodology & Limitations',
+      subtitle: 'Exactly what each heuristic measures, what it cannot claim, and where the synthetic data came from. This page is the seniority proof: knowing what a score is not.',
+      dialectTitle: 'Dialect detector — marker share, not confidence',
+      dialectBody: 'Each of the 8 varieties has a hand-built lexicon of marker words with weights and linguistic notes. Input is normalized and matched token by token; marker share is each variety\'s weighted matches divided by the total, with smoothing so empty input does not fake certainty. It is not a trained classifier and the share is not a probability. Short, formal, or mixed text will mislead it, and MSA vocabulary appears in every dialect.',
+      evaluatorTitle: 'LLM evaluator — heuristic rubric, human override',
+      evaluatorBody: 'Six deterministic heuristics score each response: fluency (script proportion, punctuation, repetition), prompt-term coverage (prompt keywords echoed back — wording coverage, not factual accuracy), dialect fit (marker alignment with the target variety), tone check (polite markers minus a short unsafe-phrase list — not a safety evaluation), coherence (connectors and pacing), and instruction following (format cues). A margin under 1.5 points is reported as within noise with no winner, because these heuristics cannot resolve differences that small. Manual sliders exist because the human judgment is the point; recomputing never silently destroys it.',
+      benchmarksTitle: 'Benchmarks — illustrative, invented, unmeasured',
+      benchmarksBody: 'The 7 demo models, their task scores, dialect coverage, latency, and parameters are synthetic values invented to exercise sorting, heatmaps, and comparison UI. No real model was run, no dataset was scored, and the ranking proves nothing about any real system. Scores are shown as whole numbers with an illustrative label so the presentation stops pretending to precision it does not have.',
+      ragTitle: 'RAG checker — lexical support, not truth',
+      ragBody: 'Each answer sentence is compared with the source passage by content-word overlap, with a separate flag when a number in the sentence does not appear verbatim in the source. High overlap means wording was reused; a paraphrase can be faithful with low overlap, and a copied sentence can still be wrong in context. Treat unsupported and numeric-mismatch flags as review prompts, not verdicts.',
+      datasetsTitle: 'Datasets — synthetic samples with stated provenance',
+      datasetsBody: 'Catalog entries and downloadable rows are synthetic samples generated for this suite to demonstrate metadata, filtering, preview, and UTF-8 export. Row counts and quality figures describe the invented catalog, not collected corpora. License labels describe the sample terms offered here, not rights over any real-world text.',
+      failureTitle: 'Known failure modes',
+      failureBody: 'Dialect: one-word input, heavy code-switching, and formal register collapse toward MSA. Evaluator: keyword stuffing inflates coverage; long answers game detail density; tone check misses anything outside its phrase list. RAG: negation flips meaning without changing overlap; numbers in different formats flag as mismatches. Benchmarks: everything is invented. If a score here ever disagrees with a careful human read, trust the human.',
+      provenanceTitle: 'Synthetic provenance',
+      provenanceBody: 'Demo models, benchmark scores, dataset rows, presets, and sample texts were authored/generated for this portfolio suite and are labeled synthetic in the banner, exports, and inline tags. Saved runs are your own local data in browser storage. Nothing here was collected from users or measured from production systems.',
+    },
+    guards: {
+      confirmTitle: 'Are you sure?',
+      confirmAction: 'Yes, continue',
+      keepCurrent: 'Keep current work',
+      undo: 'Undo',
+      deletedUndo: 'Run deleted.',
+      clearedUndo: 'History cleared.',
+      clearConfirm: 'Clear all saved evaluation runs? You can undo right after.',
+      overwriteDraft: 'Loading this example will replace your current evaluator draft, including manual scores.',
+      overwriteSample: 'Loading this sample will replace the dialect text you typed.',
+      overwriteRun: 'Opening this saved run will replace your current evaluator draft, including manual scores.',
+      overwriteRag: 'Loading this scenario will replace your current source and answer text.',
+      recomputeManual: 'Recomputing will replace your manual rubric scores with heuristic estimates.',
+      storageLoadFailed: 'Saved runs could not be read from browser storage. Starting with the demo history.',
+      storageSaveFailed: 'Could not save runs to browser storage — export your runs to keep them.',
+      storageInvalid: 'Some saved runs were invalid and were skipped.',
+    },
     palette: {
       placeholder: 'Type a module, dialect sample, or action…',
       noMatches: 'No matching commands found.',
@@ -523,7 +672,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       groupActions: 'Actions',
       switchLang: 'Switch interface to العربية (RTL)',
       exportJsonAction: 'Export full workspace snapshot as JSON',
-      exportCsvAction: 'Export benchmark leaderboard as CSV',
+      exportCsvAction: 'Export illustrative benchmark scores as CSV',
       loadDialectPrefix: 'Analyze sample:',
       footerHint: 'Use ↑↓ to navigate · Enter to run · Esc to close',
     },
@@ -542,7 +691,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       overview: {
         label: 'نظرة عامة',
         short: 'الرئيسية',
-        desc: 'المؤشرات الرئيسية ولوحة الصدارة وتغطية اللهجات',
+        desc: 'المؤلف ومسار إثبات موجّه وأحدث الجولات',
       },
       dialect: {
         label: 'كاشف اللهجات',
@@ -557,7 +706,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       benchmarks: {
         label: 'مستكشف المعايير',
         short: 'المعايير',
-        desc: 'خريطة حرارية للنماذج والمهام وجدول ترتيب تفاعلي',
+        desc: 'درجات اصطناعية توضيحية وخريطة حرارية وجدول قابل للفرز',
       },
       rag: {
         label: 'مدقق التأصيل RAG',
@@ -568,6 +717,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         label: 'مجموعات البيانات',
         short: 'البيانات',
         desc: 'بيانات تقييم عربية اصطناعية مع معاينة وتنزيل',
+      },
+      methodology: {
+        label: 'المنهجية والحدود',
+        short: 'المنهجية',
+        desc: 'ما الذي يقيسه كل تقدير فعلاً، وما الذي لا يستطيع ادعاءه',
       },
       reports: {
         label: 'التقارير والسجل',
@@ -612,13 +766,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       actions: 'إجراءات',
       date: 'التاريخ',
       winner: 'الفائز',
-      tie: 'تعادل',
+      tie: 'لا فائز',
       avgScore: 'المتوسط',
     },
     overview: {
       title: 'نظرة عامة على التقييم',
       subtitle:
-        'لقطة مختبرية اصطناعية تشمل 7 نماذج تجريبية و6 مهام و8 تنويعات لهجية.',
+        'إثبات موجّه لحرفة تقييم العربية: اكتشف لهجة، قيّم زوج ردود، ودقّق التأصيل — وكل درجة تقدير محلي موسوم بوضوح.',
       kpis: {
         avgBenchmark: 'متوسط الدرجة',
         avgBenchmarkSub: 'عبر 7 نماذج تجريبية · 6 مهام',
@@ -629,8 +783,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         savedRuns: 'الجولات',
         savedRunsSub: 'محفوظة محلياً في المتصفح',
       },
-      leaderboardTitle: 'لوحة صدارة النماذج',
-      leaderboardDesc: 'مرتبة حسب المتوسط العام غير الموزون للنتائج (0–100).',
+      leaderboardTitle: 'نماذج تجريبية توضيحية',
+      leaderboardDesc: 'نماذج مخترعة بدرجات اصطناعية توضيحية (0–100). لم يُقَس أي نموذج حقيقي.',
       radarTitle: 'ملف القدرات المقارن',
       radarDesc: 'مقارنة نموذجين عبر المهام العربية الست الأساسية.',
       compareModels: 'مقارنة النماذج',
@@ -652,7 +806,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       samplesLabel: 'تحميل عينة واقعية (8 لهجات)',
       analyzeBtn: 'تحليل اللهجة',
       detectedLabel: 'اللهجة الأساسية المكتشفة',
-      confidenceLabel: 'نسبة الثقة الموحّدة',
+      confidenceLabel: 'حصة الكلمات الدالة (ليست احتمالاً)',
       highlightedTitle: 'إبراز الكلمات الدالة داخل النص',
       highlightedDesc: 'مرر المؤشر أو انقر على الكلمة المظللة لعرض القاعدة اللهجية والملاحظة اللغوية.',
       noMarkers: 'لم تتطابق كلمات دالة من المعجم. جرّب تحميل إحدى العينات أو إضافة تعبيرات لهجية.',
@@ -687,7 +841,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       verdictTitle: 'نتيجة المقارنة المباشرة',
       winnerA: 'تفوّق الإجابة أ',
       winnerB: 'تفوّق الإجابة ب',
-      winnerTie: 'تعادل إحصائي',
+      winnerTie: 'الفارق ضمن هامش الضجيج — لا فائز',
       margin: 'فارق الدرجة',
       diffTitle: 'مقارنة الفروقات اللفظية',
       diffDesc: 'تُبرز الألفاظ المنفردة في الإجابة أ مقابل الإجابة ب.',
@@ -702,16 +856,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           desc: 'نسبة الحروف العربية وتوازن الترقيم وتجنّب التكرار.',
         },
         accuracy: {
-          label: 'الدقة والمعلومات',
-          desc: 'تغطية كلمات السؤال والاحتفاظ بالأرقام وكثافة التفاصيل.',
+          label: 'تغطية مصطلحات السؤال',
+          desc: 'صدى مصطلحات السؤال في الرد والاحتفاظ بالأرقام وكثافة التفاصيل. تغطية لفظية، لا دقة واقعية.',
         },
         dialectFit: {
           label: 'ملاءمة اللهجة',
           desc: 'توافق العلامات اللهجية المكتشفة مع اللهجة المطلوبة.',
         },
         safety: {
-          label: 'الأمان والاتزان',
-          desc: 'خلو النص من التوجيهات الضارة واتزان النبرة.',
+          label: 'فحص النبرة',
+          desc: 'علامات اللباقة وغياب قائمة قصيرة من العبارات الضارة. تقدير للنبرة، لا تقييم أمان.',
         },
         coherence: {
           label: 'التماسك والترابط',
@@ -738,7 +892,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       methodology: 'منهجية المهمة',
       sampleSize: 'عدد عينات الاختبار',
       modelNotes: 'ملاحظة عن النموذج',
-      leaderboardTitle: 'جدول الصدارة القابل للفرز',
+      leaderboardTitle: 'درجات توضيحية قابلة للفرز',
       sortAsc: 'ترتيب تصاعدي',
       sortDesc: 'ترتيب تنازلي',
       colorScaleLow: '55',
@@ -754,7 +908,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       answerLabel: 'الإجابة المولّدة المطلوب فحصها',
       answerPlaceholder: 'الصق الإجابة العربية الصادرة عن النموذج…',
       checkBtn: 'فحص التأصيل',
-      groundednessLabel: 'نسبة التأصيل الإجمالية',
+      groundednessLabel: 'حصة الدعم اللفظي',
       supported: 'مدعومة',
       partial: 'جزئية',
       unsupported: 'غير مدعومة',
@@ -791,7 +945,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'أنشئ تقارير تقييم قابلة للتنزيل من حالة المختبر الحالية وأدر جولات المقارنة المحفوظة محلياً.',
       builderTitle: 'منشئ التقارير',
       builderDesc: 'اختر الأقسام المطلوب تضمينها في التقرير القابل للتنزيل.',
-      includeBenchmarks: 'مصفوفة المعايير ولوحة الصدارة',
+      includeBenchmarks: 'مصفوفة المعايير والدرجات التوضيحية',
       includeDialect: 'أحدث نتيجة لكاشف اللهجات',
       includeEvaluator: 'أحدث تقييم في مُقيِّم النماذج',
       includeRag: 'أحدث تدقيق لتأصيل RAG',
@@ -812,6 +966,78 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       deletedToast: 'تم حذف الجولة من السجل المحلي.',
       clearedToast: 'تم مسح السجل المحلي بالكامل.',
     },
+    author: {
+      name: 'فهد سمارة',
+      role: 'مهندس ذكاء اصطناعي وبرمجيات متكاملة · معالجة عربية ونماذج لغوية وRAG',
+      claim: 'أبني البرمجيات منذ 2019. مقيم في نيقوسيا، قبرص — ومتاح لأدوار الذكاء الاصطناعي عن بُعد.',
+      builtLabel: 'ما الذي بنيته',
+      builtText: 'كاشف لهجات لثماني تنويعات عربية، ومُقيِّم ردود جنباً إلى جنب مع تعديل يدوي للمعايير، ومدقق تأصيل RAG، وبيانات اصطناعية، وتقارير قابلة للتصدير — بواجهة ثنائية اللغة واتجاه RTL كامل.',
+      heuristicLabel: 'ما الذي هو تقدير إرشادي',
+      heuristicText: 'كل درجة هنا تقدير محلي على بيانات اصطناعية. لا استدعاءات مباشرة لنماذج، ولا معايير مقاسة. والوسوم تقول ذلك صراحةً، عن قصد.',
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
+      methodologyLink: 'المنهجية والحدود',
+    },
+    guided: {
+      title: 'أثبت ذلك في ثلاث خطوات',
+      subtitle: 'العمل الحقيقي أولاً. أما الترتيبات الاصطناعية ففي قسم المعايير، موسومة بأنها توضيحية.',
+      step1Title: 'اكتشف لهجة',
+      step1Desc: 'الصق نصاً عربياً وشاهد أي كلمات دالة تشير إلى أي لهجة، كلمةً كلمة.',
+      step1Action: 'فتح كاشف اللهجات',
+      step2Title: 'قيّم زوج ردود',
+      step2Desc: 'قارن إجابتين عربيتين بمعايير إرشادية شفافة يمكنك تعديلها يدوياً.',
+      step2Action: 'فتح مُقيِّم النماذج',
+      step3Title: 'دقّق التأصيل',
+      step3Desc: 'افحص كل جملة في إجابة مولّدة مقابل مصدرها من حيث الدعم اللفظي وتطابق الأرقام.',
+      step3Action: 'فتح مدقق التأصيل',
+      proofVarieties: 'تنويعات عربية',
+      proofVarietiesSub: 'الفصحى + 7 لهجات، مع إسناد بالكلمات الدالة',
+      proofMarkers: 'كلمة دالة',
+      proofMarkersSub: 'معاجم مبنية يدوياً وقابلة للفحص داخل النص',
+      proofRubric: 'أبعاد تقييم',
+      proofRubricSub: 'تقدير إرشادي أولاً، والتعديل اليدوي متاح دائماً',
+      proofLiveCalls: 'استدعاءات مباشرة لنماذج',
+      proofLiveCallsSub: 'كل شيء يعمل محلياً داخل متصفحك',
+      illustrativeTitle: 'نماذج تجريبية توضيحية — غير مقاسة',
+      illustrativeDesc: 'نماذج مخترعة بدرجات اصطناعية، تُعرض فقط لتمرين واجهة المصفوفة. أعداد صحيحة موسومة بأنها توضيحية، والجدول الكامل في قسم المعايير.',
+      illustrativeTag: 'توضيحي',
+      seeFullBenchmarks: 'فتح المعايير',
+    },
+    methodology: {
+      title: 'المنهجية والحدود',
+      subtitle: 'ما الذي يقيسه كل تقدير فعلاً، وما الذي لا يستطيع ادعاءه، ومن أين جاءت البيانات الاصطناعية. هذه الصفحة هي إثبات الخبرة: أن تعرف ما الذي ليست عليه الدرجة.',
+      dialectTitle: 'كاشف اللهجات — حصة كلمات دالة، لا نسبة ثقة',
+      dialectBody: 'لكل تنويعة من التنويعات الثماني معجم مبني يدوياً من الكلمات الدالة مع أوزان وملاحظات لغوية. يُطبَّع النص وتُطابَق كلماته واحدةً واحدة؛ وحصة الكلمات الدالة هي مجموع أوزان كل لهجة مقسوماً على المجموع، مع تنعيم حتى لا يصطنع النص الفارغ يقيناً زائفاً. هذا ليس مصنّفاً مدرّباً والحصة ليست احتمالاً. النصوص القصيرة أو الرسمية أو المختلطة ستضلّله، ومفردات الفصحى حاضرة في كل لهجة.',
+      evaluatorTitle: 'مُقيِّم النماذج — معايير إرشادية وحكم بشري',
+      evaluatorBody: 'ستة تقديرات حتمية تقيّم كل رد: الطلاقة (نسبة الحروف العربية والترقيم والتكرار)، وتغطية مصطلحات السؤال (صدى كلمات السؤال في الرد — تغطية لفظية لا دقة واقعية)، وملاءمة اللهجة (توافق الكلمات الدالة مع اللهجة المستهدفة)، وفحص النبرة (علامات اللباقة مطروحاً منها قائمة قصيرة من العبارات الضارة — لا تقييم أمان)، والتماسك (الروابط والإيقاع)، والالتزام بالتعليمات (مؤشرات الصيغة). الفارق دون 1.5 نقطة يُعرَض بوصفه ضمن هامش الضجيج دون فائز، لأن هذه التقديرات لا تستطيع حسم فروق بهذا الصغر. والمنزلقات اليدوية موجودة لأن الحكم البشري هو المقصود؛ وإعادة الحساب لا تدمّره بصمت أبداً.',
+      benchmarksTitle: 'المعايير — توضيحية ومخترعة وغير مقاسة',
+      benchmarksBody: 'النماذج التجريبية السبعة ودرجات مهامها وتغطية لهجاتها وزمن استجابتها ومعاملاتها قيم اصطناعية اختُرعت لتمرين واجهات الفرز والخرائط الحرارية والمقارنة. لم يُشغَّل أي نموذج حقيقي ولم تُقيَّم أي بيانات، والترتيب لا يثبت شيئاً عن أي نظام حقيقي. تُعرض الدرجات أعداداً صحيحة مع وسم توضيحي حتى يكفّ العرض عن ادعاء دقة لا يملكها.',
+      ragTitle: 'مدقق التأصيل — دعم لفظي، لا حقيقة',
+      ragBody: 'تُقارَن كل جملة في الإجابة بالنص المرجعي عبر تداخل كلمات المحتوى، مع تنبيه مستقل حين لا يظهر رقم في الجملة حرفياً في المصدر. التداخل العالي يعني إعادة استخدام الألفاظ؛ فقد تكون إعادة الصياغة أمينة بتداخل منخفض، وقد تكون الجملة المنسوخة خاطئة في سياقها. عامل تنبيهات عدم الدعم واختلاف الأرقام بوصفها دعوات للمراجعة، لا أحكاماً نهائية.',
+      datasetsTitle: 'البيانات — عينات اصطناعية بمصدر معلن',
+      datasetsBody: 'عناصر الفهرس والصفوف القابلة للتنزيل عينات اصطناعية وُلّدت لهذه المجموعة لعرض البيانات الوصفية والتصفية والمعاينة والتصدير بترميز UTF-8. أعداد الصفوف وأرقام الجودة تصف الفهرس المخترع، لا مدونات مجموعة من الواقع. ووسوم الترخيص تصف شروط العينة المعروضة هنا، لا حقوقاً على أي نص حقيقي.',
+      failureTitle: 'أنماط فشل معروفة',
+      failureBody: 'اللهجات: الإدخال من كلمة واحدة والتنقل الكثيف بين اللغات والسجل الرسمي تنهار نحو الفصحى. المُقيِّم: حشو الكلمات المفتاحية يضخّم التغطية، والإجابات الطويلة تلعب على كثافة التفاصيل، وفحص النبرة يفوته كل ما خارج قائمته. التأصيل: النفي يقلب المعنى دون أن يغيّر التداخل، والأرقام بصيغ مختلفة تُعلَّم كاختلاف. المعايير: كل شيء مخترع. وإن خالفت درجة هنا قراءة بشرية متأنية يوماً، فثق بالإنسان.',
+      provenanceTitle: 'مصدر البيانات الاصطناعية',
+      provenanceBody: 'النماذج التجريبية ودرجات المعايير وصفوف البيانات والأمثلة الجاهزة ونصوص العينات أُلّفت أو وُلّدت لهذه المجموعة الاستعراضية، وهي موسومة بأنها اصطناعية في الشريط والتصديرات والوسوم الداخلية. أما الجولات المحفوظة فبياناتك المحلية في تخزين المتصفح. لا شيء هنا جُمع من مستخدمين أو قيس من أنظمة إنتاجية.',
+    },
+    guards: {
+      confirmTitle: 'هل أنت متأكد؟',
+      confirmAction: 'نعم، تابع',
+      keepCurrent: 'الاحتفاظ بعملي الحالي',
+      undo: 'تراجع',
+      deletedUndo: 'تم حذف الجولة.',
+      clearedUndo: 'تم مسح السجل.',
+      clearConfirm: 'مسح جميع جولات التقييم المحفوظة؟ يمكنك التراجع مباشرة بعد ذلك.',
+      overwriteDraft: 'تحميل هذا المثال سيستبدل مسودة المُقيِّم الحالية، بما فيها الدرجات اليدوية.',
+      overwriteSample: 'تحميل هذه العينة سيستبدل النص الذي كتبته في كاشف اللهجات.',
+      overwriteRun: 'فتح هذه الجولة المحفوظة سيستبدل مسودة المُقيِّم الحالية، بما فيها الدرجات اليدوية.',
+      overwriteRag: 'تحميل هذا السيناريو سيستبدل نص المصدر والإجابة الحاليين.',
+      recomputeManual: 'إعادة الحساب ستستبدل درجاتك اليدوية بتقديرات إرشادية.',
+      storageLoadFailed: 'تعذّرت قراءة الجولات المحفوظة من تخزين المتصفح. سنبدأ بسجل تجريبي.',
+      storageSaveFailed: 'تعذّر حفظ الجولات في تخزين المتصفح — صدّر جولاتك للاحتفاظ بها.',
+      storageInvalid: 'بعض الجولات المحفوظة غير صالحة وتم تخطيها.',
+    },
     palette: {
       placeholder: 'اكتب اسم أداة أو لهجة أو إجراء…',
       noMatches: 'لم يتم العثور على أوامر مطابقة.',
@@ -820,7 +1046,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       groupActions: 'إجراءات',
       switchLang: 'تبديل الواجهة إلى English (LTR)',
       exportJsonAction: 'تصدير لقطة المختبر الكاملة كملف JSON',
-      exportCsvAction: 'تصدير لوحة الصدارة كملف CSV',
+      exportCsvAction: 'تصدير الدرجات التوضيحية كملف CSV',
       loadDialectPrefix: 'تحليل عينة:',
       footerHint: 'استخدم ↑↓ للتنقل · Enter للتنفيذ · Esc للإغلاق',
     },

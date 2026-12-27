@@ -180,7 +180,7 @@ export function DialectDetectorModule({
               <div className="sm:text-end">
                 <div className="text-xs text-slate-400">{t.dialect.confidenceLabel}</div>
                 <div className="mt-1 text-3xl font-semibold font-mono tabular-nums text-cyan-300">
-                  {result.confidence.toFixed(1)}%
+                  {Math.round(result.confidence)}%
                 </div>
               </div>
             </div>
@@ -280,7 +280,7 @@ export function DialectDetectorModule({
             </div>
           </div>
 
-          {/* Confidence distribution bars */}
+          {/* Marker-share distribution bars */}
           <div className="xl:col-span-5 glass-panel rounded-xl p-5 flex flex-col">
             <h2 className="text-base font-semibold text-white pb-4 border-b border-slate-800/80">
               {t.dialect.distributionTitle}

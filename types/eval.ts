@@ -7,6 +7,7 @@ export type ModuleId =
   | 'benchmarks'
   | 'rag'
   | 'datasets'
+  | 'methodology'
   | 'reports';
 
 export type DialectId =
@@ -196,6 +197,8 @@ export interface ToastItem {
   id: string;
   message: string;
   type: 'info' | 'success' | 'warning';
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export interface DiffToken {

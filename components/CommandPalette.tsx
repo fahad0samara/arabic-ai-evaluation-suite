@@ -66,11 +66,12 @@ export function CommandPalette({
       benchmarks: <BarChart3 className="w-4 h-4 text-cyan-400" />,
       rag: <ShieldCheck className="w-4 h-4 text-emerald-400" />,
       datasets: <Database className="w-4 h-4 text-sky-400" />,
+      methodology: <BookOpen className="w-4 h-4 text-amber-400" />,
       reports: <FileText className="w-4 h-4 text-violet-400" />,
     };
 
     const moduleItems: CommandItem[] = (
-      ['overview', 'dialect', 'evaluator', 'benchmarks', 'rag', 'datasets', 'reports'] as ModuleId[]
+      ['overview', 'dialect', 'evaluator', 'benchmarks', 'rag', 'datasets', 'methodology', 'reports'] as ModuleId[]
     ).map((id) => ({
       id: `mod-${id}`,
       group: 'modules',

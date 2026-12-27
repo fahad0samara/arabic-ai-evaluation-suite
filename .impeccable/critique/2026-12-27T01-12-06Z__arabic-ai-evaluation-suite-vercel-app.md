@@ -14,6 +14,7 @@ heuristics: [{"n":1,"score":2},{"n":2,"score":2},{"n":3,"score":1},{"n":4,"score
 target_identity: "url:https://arabic-ai-evaluation-suite.vercel.app/"
 timestamp: 2026-12-27T01-12-06Z
 slug: arabic-ai-evaluation-suite-vercel-app
+closed: true
 ---
 Method: dual-agent (A: design review · B: detector/browser evidence)
 
